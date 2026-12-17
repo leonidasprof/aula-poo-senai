@@ -1156,7 +1156,7 @@ function buildLab(id){
 }
 function openLab(id){ if (!id) return; buildLab(id); dlg.showModal(); setTimeout(() => { const g = $('#gap'); if (g && !g.disabled) g.focus(); }, 60); }
 function closeLab(){ dlg.open && dlg.close(); }
-dlg.addEventListener('close', () => { $$('.step.active [data-open-lab]').forEach(b => b.focus({preventScroll:true})); });
+dlg.addEventListener('close', () => { if (S.pendingAnim){ const an = S.pendingAnim; S.pendingAnim = null; renderStage(STEPS[S.step].id, an); } $$('.step.active [data-open-lab]').forEach(b => b.focus({preventScroll:true})); });
 dlg.addEventListener('click', e => { if (e.target === dlg) closeLab(); });
 $('#labClose').addEventListener('click', closeLab);
 $('#labRun').addEventListener('click', run);
@@ -1212,6 +1212,7 @@ function complete(id, seen){
   giveBadge(id, seen);
   const anim = {born: id === 'objeto', sell: id === 'metodo' || id === 'sintese'};
   renderStage(STEPS[S.step].id, anim);
+  S.pendingAnim = anim;
   if (id === 'classe') setTimeout(() => { const bp = $('#bp').getBoundingClientRect(); burst(bp.left + bp.width/2, bp.top + 40, 60); }, 400);
   if (id === 'sintese') setTimeout(() => burst(innerWidth/2, innerHeight/2, 160), 900);
   updateNav();
