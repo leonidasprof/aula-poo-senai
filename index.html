@@ -107,7 +107,8 @@ body.open .curtain.r{transform:translateX(102%)}
 /* ---------- etapas ---------- */
 main{position:relative;z-index:1;width:min(1440px,100%);margin:0 auto;padding:clamp(18px,3vw,40px) clamp(16px,3vw,36px) 120px}
 .step{display:none;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(20px,4vw,56px);align-items:center;min-height:calc(100dvh - 230px)}
-.step[data-id="classe"]{grid-template-columns:minmax(0,4fr) minmax(0,6fr)}
+@media (min-width:901px){.step[data-id="classe"]{grid-template-columns:minmax(0,4fr) minmax(0,6fr)}}
+[hidden]{display:none !important}
 .step.active{display:grid;animation:enter .7s var(--ease-out) both}
 .step.active.back{animation-name:enterBack}
 @keyframes enter{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
@@ -200,7 +201,7 @@ h2 .tag{display:block;font-family:var(--f-body);font-size:.32em;letter-spacing:.
 .rooms.two{grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))}
 .room{position:relative;container-type:inline-size;padding:1rem 1rem 1.1rem;border-radius:var(--radius);background:linear-gradient(180deg,#16121f,#0d0b13);border:1px solid var(--line);overflow:hidden;transition:box-shadow .5s,border-color .5s}
 .room.ghost{opacity:.35;filter:grayscale(1)}
-.room.ghost .seats{visibility:hidden}
+.room.ghost .seat{background:#2a2538;box-shadow:none}
 .room.born{animation:born .9s var(--ease-back) both}
 @keyframes born{from{opacity:0;transform:translateY(30px) scale(.9)}}
 .room.glow{border-color:#f5c45188;box-shadow:0 0 0 4px #f5c4511a,0 18px 50px #f5c45122}
@@ -379,6 +380,12 @@ body.teacher .teacher-only{display:inline-flex !important}
 .xpfloat{position:fixed;z-index:120;font-family:var(--f-display);font-size:2.6rem;color:var(--gold2);text-shadow:0 0 20px #f5c451;pointer-events:none;animation:xpUp 1.4s var(--ease-out) forwards}
 @keyframes xpUp{from{opacity:0;transform:translateY(20px) scale(.6)}20%{opacity:1;transform:scale(1.1)}to{opacity:0;transform:translateY(-80px)}}
 
+.chips{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center}
+.chips > span{width:100%;font-size:.8rem;color:var(--mute)}
+.chip-btn{font-family:var(--f-mono);font-size:.9rem;padding:.5rem .8rem;border-radius:10px;background:#ffffff0d;border:1px solid #ffffff26;color:var(--ink);transition:all .2s var(--ease-out)}
+.chip-btn:hover{border-color:var(--gold);background:#f5c4511a}
+.chip-btn.sel{border-color:var(--gold);background:#f5c45126;color:var(--gold2);transform:translateY(-2px)}
+.cell .code .c{white-space:pre}
 /* ---------- toast de insígnia ---------- */
 .toast{position:fixed;z-index:110;left:50%;top:84px;translate:-50% -20px;display:flex;gap:.8rem;align-items:center;padding:.7rem 1.1rem .7rem .7rem;border-radius:99px;background:#1c1829f2;border:1px solid var(--gold);box-shadow:0 20px 50px #000a,0 0 30px #f5c45140;opacity:0;pointer-events:none;transition:all .5s var(--ease-back)}
 .toast.show{opacity:1;translate:-50% 0}
@@ -415,13 +422,28 @@ canvas#fx{position:fixed;inset:0;z-index:115;pointer-events:none}
   .brand small{display:none}.brand{font-size:1.1rem;white-space:nowrap;gap:.45rem;min-width:0}.brand > div{overflow:hidden;text-overflow:ellipsis}.brand svg{width:28px;height:28px}
   .hud{gap:.45rem}.badges{gap:3px}
   .badges .badge{width:22px;height:22px}.badges .badge svg{width:12px;height:12px}
-  .code{font-size:.76rem}
+  .code{font-size:.7rem}
+  .gapc{display:none}
+  .builder .ln{white-space:pre-wrap;padding-left:2.2em;text-indent:-2.2em}
+  .builder .ln::before{text-indent:0}
+  .step .copy{display:contents}
+  .step > .stage{order:1}
+  .step .copy .cta-row,.step .copy .note{order:2}
+  .ln::before{width:1.4em;margin-right:.4em}
+  .gap{min-width:4ch}
+  .lab-body{padding:.7rem}
   .xp{font-size:.8rem;padding:.3rem .55rem}
   .route{grid-template-columns:repeat(2,1fr)}
   dialog.lab{width:100vw;max-width:100vw;max-height:100dvh;height:100dvh;border-radius:0}
   .cell{grid-template-columns:36px 1fr}
   .lab-actions .btn{flex:1 1 auto;justify-content:center}
-  .teacher-panel{right:8px;left:auto;width:200px;top:118px;bottom:auto;padding:.7rem}
+  .teacher-panel{right:8px;left:auto;width:200px;top:auto;bottom:78px;padding:.7rem}
+  .teacher-panel.min .clock{font-size:1.05rem}
+  .builder .code{font-size:.62rem}
+  .step{gap:16px}
+  h2{font-size:2.6rem}
+  .def > div{padding:.55rem .8rem}
+  main{padding-top:14px}
   .teacher-panel .keys,.teacher-panel .plan{display:none}
   .clock{font-size:1.6rem}
   .nav .btn span{display:none}
@@ -792,8 +814,15 @@ const nospace = v => v.replace(/\s+/g,'');
 const LABS = {
   classe: {
     title:'Laboratório 1 · Classe', file:'sessao.ipynb',
-    mission:'Construímos juntos o corpo do molde. Falta a primeira linha, a que diz ao Python que isto é uma classe chamada <b>Sessao</b>.',
-    cells:[{gap:{line:0, pre:'', post:'', ph:'complete aqui', size:14}, src:CLASS_SRC, n:1}],
+    mission:'O corpo do molde já foi construído. Falta a primeira linha: a palavra que cria um molde, o nome <b>Sessao</b> e dois pontos.',
+    chips:['def Sessao:', 'class Sessao:', 'class Sessao', 'Sessao:'],
+    cells:[{gap:{line:1, pre:'', post:'', ph:'complete aqui', size:14}, n:1, src:[
+      '# a primeira linha dá nome ao molde', 'GAP',
+      '    def __init__(self, filme, sala,',
+      '                 horario, capacidade):',
+      '        ...  # atributos que construímos juntos',
+      '    def vender(self, quantidade): ...',
+      '    def disponiveis(self): ...']}],
     answer:'class Sessao:',
     check(v){
       v = norm(v);
@@ -827,11 +856,12 @@ const LABS = {
 
   objeto: {
     title:'Laboratório 2 · Objeto', file:'sessao.ipynb',
-    mission:'A sessão IMAX já nasceu do molde. Complete a linha para criar a sessão das 19h na Sala 3, chamando o molde pelo nome.',
+    mission:'A sessão IMAX já nasceu do molde (linha 2). Crie a sessão das 19h do mesmo jeito: escreva o nome do molde antes dos parênteses.',
+    chips:['sessao', 'Sessao', 'sessao_imax', 'class Sessao'],
     cells:[
-      {collapsed:'class Sessao: … <span class="c"># molde definido no laboratório 1</span>', n:1},
-      {gap:{line:1, pre:'sessao_19h = ', post:`("${FILME}", "Sala 3", "19h", 40)`, ph:'?', size:8}, n:2,
-       src:[`sessao_imax = Sessao("${FILME}", "IMAX", "22h", 60)`, 'GAP', 'print(sessao_19h.sala, "|", sessao_imax.sala)']}
+      {collapsed:'class Sessao: … <span class="c"># o molde</span><br>filme = <span class="s">"Vingadores: Doutor Destino"</span>', n:1},
+      {gap:{line:2, pre:'sessao_19h = ', post:'(filme, "Sala 3", "19h", 40)', ph:'?', size:8}, n:2,
+       src:['# criar objeto = chamar o molde pelo nome', 'sessao_imax = Sessao(filme, "IMAX", "22h", 60)', 'GAP', 'print(sessao_19h.sala, "|", sessao_imax.sala)']}
     ],
     answer:'Sessao',
     check(v){
@@ -860,11 +890,12 @@ const LABS = {
 
   atributo: {
     title:'Laboratório 3 · Atributo', file:'sessao.ipynb',
-    mission:'Um cliente quer saber: quantos lugares tem a sessão das 19h? Complete o código para ler o atributo certo.',
+    mission:'Um cliente quer saber: quantos lugares tem a sessão das 19h? Escolha o atributo que guarda essa informação.',
+    chips:['capacidade()', 'vendidos', 'capacidade', 'Capacidade'],
     cells:[
-      {collapsed:'class Sessao: … · sessao_19h = Sessao(…) · sessao_imax = Sessao(…)', n:2},
-      {gap:{line:1, pre:'print(sessao_19h.', post:')', ph:'?', size:12}, n:3,
-       src:['# Quantos lugares tem a sessão das 19h?', 'GAP']}
+      {collapsed:'class Sessao: …<br>sessao_19h = Sessao(…)  ·  sessao_imax = Sessao(…)', n:2},
+      {gap:{line:2, pre:'print(sessao_19h.', post:')', ph:'?', size:12}, n:3,
+       src:['# quantos lugares tem a sessão das 19h?', '# ler atributo: objeto.atributo (sem parênteses)', 'GAP']}
     ],
     answer:'capacidade',
     check(v){
@@ -899,11 +930,12 @@ const LABS = {
 
   metodo: {
     title:'Laboratório 4 · Método', file:'sessao.ipynb',
-    mission:'Ana e Beto querem 2 ingressos para as 19h. Peça para o objeto executar a ação de vender.',
+    mission:'Ana e Beto querem 2 ingressos para as 19h. Peça para a sessão executar a ação de vender, dizendo a quantidade.',
+    chips:['vender', 'vendidos = 2', 'vender(2)', 'vender()'],
     cells:[
-      {collapsed:'class Sessao: … · sessao_19h = Sessao(…) · sessao_imax = Sessao(…)', n:3},
-      {gap:{line:1, pre:'sessao_19h.', post:'', ph:'?', size:12}, n:4,
-       src:['# Ana e Beto querem 2 ingressos', 'GAP', 'print(sessao_19h.vendidos)']}
+      {collapsed:'class Sessao: …<br>sessao_19h = Sessao(…)  ·  sessao_imax = Sessao(…)', n:3},
+      {gap:{line:2, pre:'sessao_19h.', post:'', ph:'?', size:12}, n:4,
+       src:['# Ana e Beto querem 2 ingressos', '# chamar método: objeto.metodo(valor)', 'GAP', 'print(sessao_19h.vendidos)']}
     ],
     answer:'vender(2)',
     check(v){
@@ -941,9 +973,10 @@ const LABS = {
   sintese: {
     title:'Desafio final · Missão', file:'missao_final.ipynb',
     mission:'40 fãs chegaram juntos e querem a mesma sessão. A célula 5 já consultou os lugares livres. Escolha o objeto que consegue atender o grupo.',
+    chips:['sessao_19h', 'Sessao', 'sessao_imax'],
     cells:[
-      {n:5, src:['print(sessao_19h.disponiveis(), sessao_imax.disponiveis())'], fixedOut:'38 60'},
-      {gap:{line:0, pre:'', post:'.vender(40)', ph:'qual sessão?', size:13}, n:6, src:['GAP']}
+      {n:5, src:['# lugares livres: Sala 3 e IMAX', 'print(sessao_19h.disponiveis(),', '      sessao_imax.disponiveis())'], fixedOut:'38 60'},
+      {gap:{line:1, pre:'', post:'.vender(40)', ph:'qual sessão?', size:13}, n:6, src:['# qual objeto tem lugar para 40?', 'GAP']}
     ],
     answer:'sessao_imax',
     check(v){
@@ -1215,7 +1248,7 @@ function buildLab(id){
     const lines = c.src.map((ln, li) => {
       if (c.gap && li === c.gap.line){
         const pre = hl(c.gap.pre), post = hl(c.gap.post);
-        return `<span class="ln gapline">${pre}<input class="gap" id="gap" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${c.gap.ph}" size="${c.gap.size}" aria-label="Lacuna do código">${post}<span class="c">  # complete aqui</span></span>`;
+        return `<span class="ln gapline">${pre}<input class="gap" id="gap" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${c.gap.ph}" size="${c.gap.size}" aria-label="Lacuna do código">${post}<span class="c gapc">  # complete aqui</span></span>`;
       }
       return `<span class="ln">${hl(ln)}</span>`;
     }).join('');
@@ -1226,11 +1259,18 @@ function buildLab(id){
       ${c.fixedOut ? `<span class="out-gutter" style="display:block"></span><div class="out show">${esc(c.fixedOut)}</div>` : `<span class="out-gutter"></span><div class="out" id="out" aria-live="polite"></div>`}
     </div>`;
   });
+  if (L.chips) html += `<div class="chips" id="chips"><span>Toque numa peça para completar a lacuna, ou digite:</span>${L.chips.map(c => `<button class="chip-btn" type="button" data-chip="${esc(c)}">${esc(c)}</button>`).join('')}</div>`;
   html += `<div class="fb" id="fb" role="status" aria-live="polite"></div>`;
   $('#labBody').innerHTML = html;
   const g = $('#gap'); g.addEventListener('input', () => { g.size = Math.max(g.placeholder.length, g.value.length + 1); });
   g.addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); run(); } });
   $('#cellRun').addEventListener('click', run);
+  $$('#chips .chip-btn').forEach(c => c.addEventListener('click', () => {
+    if (S.done[cur]) return;
+    g.value = c.dataset.chip; g.size = Math.max(g.placeholder.length, g.value.length + 1);
+    $$('#chips .chip-btn').forEach(x => x.classList.toggle('sel', x === c));
+    $('#activeCell').className = 'cell active';
+  }));
   $('#labSolution').hidden = !((S.attempts[id] || 0) >= 3);
   $('#labContinue').hidden = !S.done[id];
   $('#labRun').disabled = false;
