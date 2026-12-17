@@ -255,7 +255,7 @@ h2 .tag{display:block;font-family:var(--f-body);font-size:.32em;letter-spacing:.
 .def{margin-top:1rem;border-radius:18px;border:1px solid #f5c45140;overflow:hidden;background:#15121fcc}
 .def > div{display:grid;grid-template-columns:6.6em 1fr;gap:.9rem;padding:.6rem 1rem;line-height:1.42;border-top:1px solid #ffffff10;align-items:baseline}
 .def > div:first-child{border-top:0;background:#f5c45114}
-.def b{font-family:var(--f-mono);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.def > div > b{font-family:var(--f-mono);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
 .def span{color:var(--ink2);font-size:.95em}
 .def > div:first-child span{color:var(--ink);font-weight:500}
 .def code{font-family:var(--f-mono);font-size:.88em;color:#9ff3df;background:#4fe3c114;padding:.05em .35em;border-radius:5px;white-space:nowrap}
@@ -386,6 +386,52 @@ body.teacher .teacher-only{display:inline-flex !important}
 .chip-btn:hover{border-color:var(--gold);background:#f5c4511a}
 .chip-btn.sel{border-color:var(--gold);background:#f5c45126;color:var(--gold2);transform:translateY(-2px)}
 .cell .code .c{white-space:pre}
+.def span b{color:var(--ink);font-weight:700}
+/* ---------- ato 1: cinema sem POO ---------- */
+.notebook{border-radius:18px;background:#14111c;border:1px solid var(--line);overflow:hidden}
+.nb-head{display:flex;justify-content:space-between;align-items:center;padding:.65rem 1rem;background:#1b1726;font-family:var(--f-mono);font-size:.76rem;color:var(--mute)}
+.nb-head b{color:var(--gold2);font-weight:600}
+.postits{display:flex;flex-wrap:wrap;gap:.5rem;padding:.9rem 1rem .4rem}
+.postit{font-family:var(--f-mono);font-size:.78rem;padding:.45rem .6rem;border-radius:4px;background:#fff2b8;color:#3b2e05;box-shadow:0 4px 10px #0006;transform:rotate(var(--r,0deg))}
+.postit.dim{background:#e9e0c2;opacity:.8}
+.postit.hot{background:#ffd479;outline:2px solid var(--gold)}
+.nb-op{margin:.5rem 1rem 0;padding:.6rem .8rem;border-radius:10px;background:#0b0a10;border:1px dashed #ffffff26;font-size:.86rem;color:var(--ink2)}
+.nb-op code{font-family:var(--f-mono);color:#9ff3df}
+.nb-room{display:flex;gap:1rem;align-items:flex-start;padding:.9rem 1rem .4rem;flex-wrap:wrap}
+.nb-seats{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;flex:1;min-width:190px;max-width:300px}
+.nb-seats i,.nb-ghosts i{display:block;aspect-ratio:1/.9;border-radius:6px 6px 3px 3px;background:var(--seat-top)}
+.nb-seats i.v{background:var(--sold-top)}
+.nb-ghosts{display:none;flex-direction:column;gap:.4rem;align-items:center;font-size:.72rem;color:var(--err);text-align:center;max-width:120px}
+.nb-ghosts.on{display:flex;animation:pop .5s var(--ease-back)}
+.nb-ghosts div{display:flex;gap:5px}
+.nb-ghosts i{width:26px;background:transparent;border:2px dashed var(--err);animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.35}}
+.nb-row{display:flex;flex-wrap:wrap;gap:.7rem;align-items:center;padding:.6rem 1rem 1rem}
+.nb-count{font-family:var(--f-mono);font-size:.85rem;color:var(--ink2)}
+.nb-count b{color:var(--gold2)}
+.nb-count.over b{color:var(--err)}
+.nb-msg{margin:0 1rem 1rem;padding:.7rem .9rem;border-radius:10px;font-size:.92rem;background:#ffffff08;border:1px solid #ffffff14}
+.nb-msg.err{background:#ff6b6b17;border-color:#ff6b6b66;animation:shake .45s}
+.notebook.alarm{border-color:var(--err);box-shadow:0 0 0 4px #ff6b6b1f}
+/* ---------- ato 1: conceitos no cinema ---------- */
+.tickets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:.8rem}
+.sticket{position:relative;display:flex;flex-direction:column;gap:.15rem;padding:1rem 1.1rem;border-radius:14px;background:linear-gradient(135deg,#fff2d0,#f5c451);color:#2a1a06;animation:born .8s var(--ease-back) both}
+.sticket.imax{background:linear-gradient(135deg,#dfe7ff,#9db6ff);animation-delay:.15s}
+.sticket b{font-family:var(--f-display);font-size:1.9rem;letter-spacing:.03em;line-height:1}
+.sticket span{font-size:.86rem}
+.st-k{position:absolute;top:.6rem;right:.7rem;font-family:var(--f-mono);font-size:.66rem !important;letter-spacing:.14em;text-transform:uppercase;opacity:.65}
+.stage-note{margin-top:.8rem;font-size:.9rem;color:var(--ink2);padding-left:.8rem;border-left:3px solid var(--gold)}
+.objcard.plain{margin-top:0}
+.demo-act{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:.8rem}
+.demo-act .btn{padding:.7rem 1rem;font-size:.92rem}
+.demo-msg{margin-top:.7rem;padding:.7rem .9rem;border-radius:10px;background:#ffffff08;border:1px solid #ffffff14;font-size:.92rem;min-height:2.8em}
+.demo-msg.ok{background:#46d68c14;border-color:#46d68c55}
+.demo-msg.err{background:#ff6b6b14;border-color:#ff6b6b55}
+.demo-msg code{font-family:var(--f-mono);font-size:.88em;color:#9ff3df}
+.blueprint .born-from{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;margin-top:1rem;font-size:.78rem;color:#aebfff}
+.blueprint .born-from span{width:100%;font-family:var(--f-mono);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.blueprint .born-from b{padding:.3rem .6rem;border-radius:8px;background:#7aa2ff1f;border:1px solid #7aa2ff55;color:#dfe7ff;font-weight:600}
+.journey button[data-i="7"]{margin-left:10px}
 /* ---------- fixação: arrastar o conceito ---------- */
 .fix{margin-bottom:1rem;border-radius:18px;background:linear-gradient(160deg,#1d1730,#120f1a);border:1px solid #b38cff55;padding:1rem 1rem 1.1rem;box-shadow:0 18px 40px #0006}
 .fix-head{display:flex;justify-content:space-between;align-items:center;font-family:var(--f-mono);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--violet)}
@@ -452,7 +498,7 @@ canvas#fx{position:fixed;inset:0;z-index:115;pointer-events:none}
   .brand{grid-area:b}.hud{grid-area:h;justify-self:end}.journey{grid-area:j}
   .lead{max-width:none}
 }
-@media (max-width:560px){.def > div{grid-template-columns:1fr;gap:.2rem}.zones{grid-template-columns:1fr}.zone{min-height:0}.token{font-size:1.4rem}}
+@media (max-width:560px){.blueprint .head span:last-child{visibility:hidden}.def > div{grid-template-columns:1fr;gap:.2rem}.zones{grid-template-columns:1fr}.zone{min-height:0}.token{font-size:1.4rem}}
 @media (max-width:560px){
   .brand small{display:none}.brand{font-size:1.1rem;white-space:nowrap;gap:.45rem;min-width:0}.brand > div{overflow:hidden;text-overflow:ellipsis}.brand svg{width:28px;height:28px}
   .hud{gap:.45rem}.badges{gap:3px}
@@ -543,8 +589,7 @@ canvas#fx{position:fixed;inset:0;z-index:115;pointer-events:none}
 
 <main id="main">
 
-  <!-- 0 ABERTURA -->
-  <section class="step" data-id="abertura" aria-labelledby="t0">
+<section class="step" data-id="abertura" aria-labelledby="t0">
     <div class="copy">
       <span class="kicker">Sessão de hoje</span>
       <h1 id="t0">Missão:<br>abrir a pré-venda</h1>
@@ -564,27 +609,36 @@ canvas#fx{position:fixed;inset:0;z-index:115;pointer-events:none}
           <div style="font-weight:600;margin-top:.2rem">classe, objeto, atributo e método</div>
         </div>
         <div class="route" aria-label="Mapa da jornada">
-          <div><b>1</b>Classe<br>o molde</div>
-          <div><b>2</b>Objeto<br>a sessão</div>
-          <div><b>3</b>Atributo<br>o que guarda</div>
-          <div><b>4</b>Método<br>o que faz</div>
+          <div><b>1</b>Sem POO<br>o problema</div>
+          <div><b>2</b>Os conceitos<br>no cinema</div>
+          <div><b>3</b>O código<br>em Python</div>
+          <div><b>4</b>O desafio<br>a fila de fãs</div>
         </div>
       </div>
     </div>
   </section>
-
-  <!-- 1 PROBLEMA -->
+  <section class="step" data-id="sempoo" aria-labelledby="t-sempoo">
+    <div class="copy">
+      <span class="kicker">Ato 1 · Como seria sem POO</span>
+      <h2 id="t-sempoo">Um cinema sem POO<span class="tag">cada informação solta, cada venda feita na mão</span></h2>
+      <p class="lead">Sem orientação a objetos, o programa guarda cada informação da sessão numa variável separada. Vender é só uma conta: somar no número de vendidos. <b>Ninguém confere se ainda há lugar.</b></p>
+      <div class="concept"><div class="ic"><svg><use href="#i-alert"/></svg></div><div><strong>Experimente</strong><span>Venda ingressos para a sessão das 19h, que tem 40 poltronas, e veja o que acontece quando ela lota.</span></div></div>
+    </div>
+    <div class="stage">
+      <div class="notebook" id="notebook"></div>
+    </div>
+  </section>
   <section class="step" data-id="problema" aria-labelledby="t1">
     <div class="copy">
-      <span class="kicker">O problema</span>
-      <h2 id="t1">Variáveis soltas<span class="tag">Duas sessões ainda dá para controlar. E a semana inteira?</span></h2>
-      <p class="lead">Sem orientação a objetos, cada informação vira uma variável separada. Nada garante que a sala, o horário e os ingressos vendidos de uma sessão andem juntos.</p>
+      <span class="kicker">Ato 1 · O problema</span>
+      <h2 id="t1">Dois problemas<span class="tag">e uma forma de programar que resolve os dois</span></h2>
+      <div class="def">
+        <div><b>Problema 1</b><span>Informação espalhada: cada sessão vira 5 variáveis soltas. Na semana inteira, seriam 150, e nada garante que as de uma mesma sessão andem juntas.</span></div>
+        <div><b>Problema 2</b><span>Regra esquecida: a venda é uma conta solta, e ninguém confere se ainda há lugar.</span></div>
+        <div><b>A solução</b><span><strong>Programação Orientada a Objetos</strong>: organizar o código em objetos. Cada objeto junta, num lugar só, as informações e as ações de uma coisa do mundo real, com as regras dentro.</span></div>
+      </div>
       <div class="cta-row">
         <button class="btn btn-ghost" id="explode" type="button">Simular as 30 sessões da semana</button>
-      </div>
-      <div class="def">
-        <div><b>A solução</b><span><strong>Programação Orientada a Objetos</strong> é uma forma de programar que organiza o código em objetos.</span></div>
-        <div><b>Na prática</b><span>Cada objeto junta, num lugar só, os dados e as ações de uma coisa do mundo real. Aqui, cada sessão de cinema.</span></div>
       </div>
     </div>
     <div class="stage">
@@ -594,15 +648,98 @@ canvas#fx{position:fixed;inset:0;z-index:115;pointer-events:none}
       </div>
     </div>
   </section>
-
-  <!-- 2 CLASSE -->
-  <section class="step" data-id="classe" data-lab="classe" aria-labelledby="t2">
+  <section class="step" data-id="c-objeto" aria-labelledby="t-c-objeto">
     <div class="copy">
-      <span class="kicker">Conceito 1 de 4</span>
-      <h2 id="t2">Classe<span class="tag">o molde de toda sessão</span></h2>
+      <span class="kicker">Ato 1 · Conceito 1 de 4</span>
+      <h2 id="t-c-objeto">Objeto<span class="tag">uma coisa concreta do sistema</span></h2>
       <div class="def">
-        <div><b>O que é</b><span>A descrição de um tipo de coisa: quais informações toda coisa desse tipo tem e o que ela sabe fazer. É o molde, ainda não é nenhuma coisa específica.</span></div>
-        <div><b>No cinema</b><span>Toda sessão tem filme, sala, horário, capacidade e ingressos vendidos, e toda sessão sabe vender ingresso. Essa descrição comum é a classe.</span></div>
+        <div><b>O que é</b><span>Uma coisa concreta do sistema, que guarda informações e sabe fazer ações.</span></div>
+        <div><b>No cinema</b><span>A sessão de Vingadores na <b>Sala 3 às 19h</b> é um objeto. A sessão na <b>IMAX às 22h</b> é outro objeto. Cada uma existe de verdade, com seus próprios dados.</span></div>
+      </div>
+    </div>
+    <div class="stage">
+      <div class="fix" data-fix="objeto"></div>
+      <div class="tickets">
+        <div class="sticket"><span class="st-k">objeto</span><b>Sala 3 · 19h</b><span>Vingadores: Doutor Destino</span><span>40 poltronas · 0 vendidas</span></div>
+        <div class="sticket imax"><span class="st-k">objeto</span><b>IMAX · 22h</b><span>Vingadores: Doutor Destino</span><span>60 poltronas · 0 vendidas</span></div>
+      </div>
+      <p class="stage-note">Duas sessões, dois objetos. Vender na Sala 3 não muda nada na IMAX.</p>
+    </div>
+  </section>
+  <section class="step" data-id="c-atributo" aria-labelledby="t-c-atributo">
+    <div class="copy">
+      <span class="kicker">Ato 1 · Conceito 2 de 4</span>
+      <h2 id="t-c-atributo">Atributo<span class="tag">o que o objeto guarda</span></h2>
+      <div class="def">
+        <div><b>O que é</b><span>Uma informação que o objeto guarda. Cada objeto tem os seus próprios valores.</span></div>
+        <div><b>No cinema</b><span>A sessão das 19h guarda o filme, a sala, o horário, a capacidade (40) e os vendidos (0). Cada linha dessa ficha é um atributo.</span></div>
+      </div>
+    </div>
+    <div class="stage">
+      <div class="fix" data-fix="atributo"></div>
+      <div class="objcard plain">
+        <div class="oh"><span>objeto <b>Sala 3 · 19h</b></span><span>atributos</span></div>
+        <div class="attrs">
+          <div class="attr"><i>filme</i>Vingadores: Doutor Destino</div><div class="attr"><i>sala</i>Sala 3</div>
+          <div class="attr"><i>horário</i>19h</div><div class="attr hot"><i>capacidade</i>40</div>
+          <div class="attr hot"><i>vendidos</i>0</div>
+        </div>
+      </div>
+      <p class="stage-note">Atributo responde: o que este objeto tem agora? Quantos lugares a Sala 3 tem? 40.</p>
+    </div>
+  </section>
+  <section class="step" data-id="c-metodo" aria-labelledby="t-c-metodo">
+    <div class="copy">
+      <span class="kicker">Ato 1 · Conceito 3 de 4</span>
+      <h2 id="t-c-metodo">Método<span class="tag">o que o objeto sabe fazer</span></h2>
+      <div class="def">
+        <div><b>O que é</b><span>Uma ação que o objeto sabe executar. Ela pode mudar os atributos e pode ter regras.</span></div>
+        <div><b>No cinema</b><span>Vender ingressos é uma ação da sessão. Antes de vender, ela confere se ainda há lugar. Se não houver, recusa.</span></div>
+      </div>
+    </div>
+    <div class="stage">
+      <div class="fix" data-fix="metodo"></div>
+      <div class="rooms" id="roomsDemo"></div>
+      <div class="demo-act">
+        <button class="btn btn-ghost" data-demo="2" type="button"><svg><use href="#i-meth"/></svg> Ação: vender 2 ingressos</button>
+        <button class="btn btn-ghost" data-demo="50" type="button"><svg><use href="#i-meth"/></svg> Ação: vender 50 ingressos</button>
+      </div>
+      <div class="demo-msg" id="demoMsg" aria-live="polite">Toque numa ação e veja a sessão responder.</div>
+    </div>
+  </section>
+  <section class="step" data-id="c-classe" aria-labelledby="t-c-classe">
+    <div class="copy">
+      <span class="kicker">Ato 1 · Conceito 4 de 4</span>
+      <h2 id="t-c-classe">Classe<span class="tag">o molde comum a todas as sessões</span></h2>
+      <div class="def">
+        <div><b>Repare</b><span>Toda sessão, de qualquer filme, guarda as mesmas informações e sabe fazer as mesmas ações.</span></div>
+        <div><b>O que é</b><span>A descrição comum de um tipo de objeto: que atributos todo objeto desse tipo tem e que métodos ele sabe executar. É o <b>molde</b>.</span></div>
+        <div><b>No cinema</b><span>A ficha <b>Sessao</b> descreve toda sessão. A Sala 3 às 19h e a IMAX às 22h nasceram dela.</span></div>
+      </div>
+    </div>
+    <div class="stage">
+      <div class="fix" data-fix="classe"></div>
+      <div class="blueprint on" id="bpConcept">
+        <div class="stamp">MOLDE</div>
+        <div class="head"><span>classe · a ficha de toda sessão</span></div>
+        <div class="name">Sessao</div>
+        <div class="fields">
+          <div class="field"><i>atributo</i>filme</div><div class="field"><i>atributo</i>sala</div>
+          <div class="field"><i>atributo</i>horário</div><div class="field"><i>atributo</i>capacidade</div>
+          <div class="field"><i>atributo</i>vendidos</div>
+        </div>
+        <div class="methods"><span class="meth">método: vender ingressos</span><span class="meth">método: contar lugares livres</span></div>
+        <div class="born-from"><span>desta ficha nascem</span><b>Sala 3 · 19h</b><b>IMAX · 22h</b><b>quantas precisar</b></div>
+      </div>
+    </div>
+  </section>
+  <section class="step" data-id="classe" data-lab="classe" aria-labelledby="t-classe">
+    <div class="copy">
+      <span class="kicker">Ato 2 · No código 1 de 4</span>
+      <h2 id="t-classe">Classe em Python<span class="tag">o molde que vocês já conhecem, agora escrito</span></h2>
+      <div class="concept" style="margin-top:.2rem"><div class="ic"><svg><use href="#i-code"/></svg></div><div><strong>Por que começar pela classe?</strong><span>No Python, o molde precisa existir antes de qualquer sessão nascer dele.</span></div></div>
+      <div class="def">
+        <div><b>Lembra?</b><span>Classe é o molde: os atributos e os métodos que toda sessão terá.</span></div>
         <div><b>No Python</b><span>Começa com a palavra <code>class</code>, o nome com inicial maiúscula e dois pontos: <code>class Sessao:</code></span></div>
       </div>
       <div class="cta-row">
@@ -610,7 +747,6 @@ canvas#fx{position:fixed;inset:0;z-index:115;pointer-events:none}
       </div>
     </div>
     <div class="stage">
-      <div class="fix" data-fix="classe"></div>
       <div class="builder veil" id="bp">
         <div class="veil-msg"><span><svg><use href="#i-lock"/></svg> Fixe o conceito de classe para ver o código</span></div>
         <div class="stamp">MOLDE</div>
@@ -624,15 +760,12 @@ canvas#fx{position:fixed;inset:0;z-index:115;pointer-events:none}
       </div>
     </div>
   </section>
-
-  <!-- 3 OBJETO -->
-  <section class="step" data-id="objeto" data-lab="objeto" aria-labelledby="t3">
+  <section class="step" data-id="objeto" data-lab="objeto" aria-labelledby="t-objeto">
     <div class="copy">
-      <span class="kicker">Conceito 2 de 4</span>
-      <h2 id="t3">Objeto<span class="tag">a sessão de verdade, criada a partir do molde</span></h2>
+      <span class="kicker">Ato 2 · No código 2 de 4</span>
+      <h2 id="t-objeto">Objeto em Python<span class="tag">a sessão nascendo do molde</span></h2>
       <div class="def">
-        <div><b>O que é</b><span>Uma coisa concreta criada a partir da classe, com valores próprios. Do mesmo molde saem quantos objetos forem necessários.</span></div>
-        <div><b>No cinema</b><span>A Sala 3 às 19h, com 40 lugares, é um objeto. A IMAX às 22h, com 60, é outro. Vender numa não mexe na outra.</span></div>
+        <div><b>Lembra?</b><span>Objeto é a sessão concreta, com valores próprios.</span></div>
         <div><b>No Python</b><span>Chamamos a classe pelo nome e passamos os valores: <code>sessao_19h = Sessao(..., 40)</code></span></div>
       </div>
       <div class="cta-row">
@@ -640,19 +773,15 @@ canvas#fx{position:fixed;inset:0;z-index:115;pointer-events:none}
       </div>
     </div>
     <div class="stage">
-      <div class="fix" data-fix="objeto"></div>
       <div class="rooms two" id="roomsObj"></div>
     </div>
   </section>
-
-  <!-- 4 ATRIBUTO -->
-  <section class="step" data-id="atributo" data-lab="atributo" aria-labelledby="t4">
+  <section class="step" data-id="atributo" data-lab="atributo" aria-labelledby="t-atributo">
     <div class="copy">
-      <span class="kicker">Conceito 3 de 4</span>
-      <h2 id="t4">Atributo<span class="tag">o que o objeto guarda</span></h2>
+      <span class="kicker">Ato 2 · No código 3 de 4</span>
+      <h2 id="t-atributo">Atributo em Python<span class="tag">lendo o que o objeto guarda</span></h2>
       <div class="def">
-        <div><b>O que é</b><span>Uma informação que o objeto guarda. Cada objeto tem os seus próprios valores.</span></div>
-        <div><b>No cinema</b><span>Capacidade 40 e vendidos 0 são atributos da sessão das 19h. A IMAX guarda os dela.</span></div>
+        <div><b>Lembra?</b><span>Atributo é a informação que o objeto guarda.</span></div>
         <div><b>No Python</b><span>Lemos com ponto e sem parênteses, porque é informação e não ação: <code>sessao_19h.capacidade</code></span></div>
       </div>
       <div class="cta-row">
@@ -660,20 +789,16 @@ canvas#fx{position:fixed;inset:0;z-index:115;pointer-events:none}
       </div>
     </div>
     <div class="stage">
-      <div class="fix" data-fix="atributo"></div>
       <div class="rooms" id="roomsAttr"></div>
       <div class="objcard" id="objAttr"></div>
     </div>
   </section>
-
-  <!-- 5 MÉTODO -->
-  <section class="step" data-id="metodo" data-lab="metodo" aria-labelledby="t5">
+  <section class="step" data-id="metodo" data-lab="metodo" aria-labelledby="t-metodo">
     <div class="copy">
-      <span class="kicker">Conceito 4 de 4</span>
-      <h2 id="t5">Método<span class="tag">o que o objeto sabe fazer</span></h2>
+      <span class="kicker">Ato 2 · No código 4 de 4</span>
+      <h2 id="t-metodo">Método em Python<span class="tag">mandando o objeto agir</span></h2>
       <div class="def">
-        <div><b>O que é</b><span>Uma ação que o objeto sabe executar. Pode mudar os atributos e conter regras.</span></div>
-        <div><b>No cinema</b><span>Vender ingressos é uma ação da sessão. Antes de vender, ela confere se ainda há lugar.</span></div>
+        <div><b>Lembra?</b><span>Método é a ação que o objeto sabe executar, com a regra dentro.</span></div>
         <div><b>No Python</b><span>Chamamos com ponto e parênteses, porque é uma ordem para executar: <code>sessao_19h.vender(2)</code></span></div>
       </div>
       <div class="cta-row">
@@ -681,16 +806,13 @@ canvas#fx{position:fixed;inset:0;z-index:115;pointer-events:none}
       </div>
     </div>
     <div class="stage">
-      <div class="fix" data-fix="metodo"></div>
       <div class="rooms" id="roomsMeth"></div>
       <div id="ruleZone"></div>
     </div>
   </section>
-
-  <!-- 6 SÍNTESE -->
   <section class="step" data-id="sintese" data-lab="sintese" aria-labelledby="t6">
     <div class="copy">
-      <span class="kicker">Desafio final</span>
+      <span class="kicker">Ato 2 · Desafio final</span>
       <h2 id="t6">A fila chegou<span class="tag">40 fãs querem assistir juntos na mesma sessão</span></h2>
       <p class="lead">Use tudo o que você aprendeu: consulte os objetos, decida qual sessão consegue atender o grupo e chame o método certo.</p>
       <div class="concept"><div class="ic"><svg><use href="#i-target"/></svg></div><div><strong>Objeto, atributo e método juntos</strong><span>Quem tem lugar? Quem executa a venda? O que muda depois?</span></div></div>
@@ -703,8 +825,6 @@ canvas#fx{position:fixed;inset:0;z-index:115;pointer-events:none}
       <div class="rooms two" id="roomsSyn"></div>
     </div>
   </section>
-
-  <!-- 7 FECHAMENTO -->
   <section class="step" data-id="fechamento" aria-labelledby="t7">
     <div class="copy">
       <span class="kicker">Missão cumprida</span>
@@ -725,7 +845,7 @@ canvas#fx{position:fixed;inset:0;z-index:115;pointer-events:none}
 </main>
 
 <div class="nav" id="nav">
-  <span class="gate">Conclua o laboratório para seguir</span>
+  <span class="gate">Conclua a atividade desta etapa para seguir</span>
   <button class="btn btn-ghost" id="prev" type="button" aria-label="Etapa anterior"><svg><use href="#i-left"/></svg><span>Voltar</span></button>
   <span class="pos" id="pos">1 / 8</span>
   <button class="btn btn-primary" id="next" type="button" aria-label="Próxima etapa"><span>Avançar</span><svg><use href="#i-right"/></svg></button>
@@ -802,19 +922,26 @@ const S = { objs:{}, step:0, xp:0, badges:{}, done:{}, attempts:{}, hint:{}, rul
 function freshObjects(){
   S.objs.sessao_19h = new Sessao(FILME, 'Sala 3', '19h', 40, 5, 8, [2,6]);
   S.objs.sessao_imax = new Sessao(FILME, 'IMAX', '22h', 60, 6, 10, [3,7]);
+  S.objs.demo = new Sessao(FILME, 'Sala 3', '19h', 40, 5, 8, [2,6]);
+  S.nb = 36;
 }
 freshObjects();
 
 /* ---------- etapas e tempos (em segundos) ---------- */
 const STEPS = [
-  {id:'abertura',  name:'A missão',  t:[0,40]},
-  {id:'problema',  name:'O problema',t:[40,140], fix:'poo'},
-  {id:'classe',    name:'Classe',    t:[140,340], lab:'classe', fix:'classe'},
-  {id:'objeto',    name:'Objeto',    t:[340,470], lab:'objeto', fix:'objeto'},
-  {id:'atributo',  name:'Atributo',  t:[470,580], lab:'atributo', fix:'atributo'},
-  {id:'metodo',    name:'Método',    t:[580,710], lab:'metodo', fix:'metodo'},
-  {id:'sintese',   name:'Desafio',   t:[710,780], lab:'sintese'},
-  {id:'fechamento',name:'Fechamento',t:[780,840]}
+  {id:'abertura',   name:'A missão',           t:[0,30]},
+  {id:'sempoo',     name:'Sem POO',            t:[30,90]},
+  {id:'problema',   name:'O problema',         t:[90,150], fix:'poo'},
+  {id:'c-objeto',   name:'Objeto',             t:[150,200], fix:'objeto'},
+  {id:'c-atributo', name:'Atributo',           t:[200,250], fix:'atributo'},
+  {id:'c-metodo',   name:'Método',             t:[250,310], fix:'metodo'},
+  {id:'c-classe',   name:'Classe',             t:[310,370], fix:'classe'},
+  {id:'classe',     name:'Classe em Python',   t:[370,480], lab:'classe'},
+  {id:'objeto',     name:'Objeto em Python',   t:[480,540], lab:'objeto'},
+  {id:'atributo',   name:'Atributo em Python', t:[540,590], lab:'atributo'},
+  {id:'metodo',     name:'Método em Python',   t:[590,660], lab:'metodo'},
+  {id:'sintese',    name:'Desafio',            t:[660,720], lab:'sintese'},
+  {id:'fechamento', name:'Fechamento',         t:[720,780]}
 ];
 const BADGES = [
   {id:'classe', name:'Molde', icon:'i-mold'}, {id:'objeto', name:'Objeto', icon:'i-obj'},
@@ -1054,22 +1181,22 @@ const FIX = {
     {t:'Uma sessão específica, como a Sala 3 às 19h.', h:'Uma sessão específica é um objeto, uma coisa concreta. A classe é a descrição geral.'},
     {t:'Uma informação guardada, como a capacidade.', h:'Informação guardada é atributo. A classe descreve tudo o que um tipo de coisa tem e faz.'},
     {t:'Uma ação, como vender ingresso.', h:'Ação é método. A classe é o molde que reúne informações e ações.'},
-    {t:'A descrição de um tipo de coisa: o que toda coisa desse tipo guarda e sabe fazer. O molde.', ok:true}]},
+    {t:'A descrição comum de um tipo de objeto: os atributos e métodos que todos terão. O molde.', ok:true}]},
   objeto:{term:'Objeto', opts:[
-    {t:'Uma coisa concreta criada a partir da classe, com valores próprios.', ok:true},
-    {t:'O molde que descreve todas as sessões.', h:'O molde é a classe. O objeto é o que nasce dele.'},
-    {t:'Uma ação que a sessão executa.', h:'Ação é método. O objeto é quem executa a ação.'},
-    {t:'Um número guardado dentro da sessão.', h:'Número guardado é atributo. O objeto é a sessão inteira.'}]},
+    {t:'Um arquivo onde o programa salva os ingressos.', h:'Arquivo só guarda dados. Objeto é uma coisa do sistema que guarda informações e também sabe agir.'},
+    {t:'Uma coisa concreta do sistema, que guarda informações e sabe fazer ações, como a sessão da Sala 3 às 19h.', ok:true},
+    {t:'Qualquer número usado no programa, como o 40.', h:'O 40 sozinho é só um valor. O objeto reúne vários valores e ações de uma coisa só.'},
+    {t:'A tela do aplicativo do cinema.', h:'A tela é o que o usuário vê. O objeto é como o programa representa a sessão por dentro.'}]},
   atributo:{term:'Atributo', opts:[
-    {t:'Uma ação, como vender ingressos.', h:'Ação é método. Atributo não faz nada: ele guarda.'},
-    {t:'A sessão das 22h na IMAX.', h:'Uma sessão concreta é um objeto. Atributo é uma informação dentro dela.'},
-    {t:'Uma informação que o objeto guarda, como capacidade ou vendidos.', ok:true},
-    {t:'O molde de todas as sessões.', h:'O molde é a classe. Atributo é cada informação que o molde manda guardar.'}]},
+    {t:'Uma ação, como vender ingressos.', h:'Ação é o próximo conceito, o método. Atributo não faz nada: ele guarda.'},
+    {t:'A sessão das 22h na IMAX.', h:'A sessão inteira é um objeto. Atributo é cada informação dentro dela.'},
+    {t:'Uma informação que o objeto guarda, como a capacidade ou os vendidos.', ok:true},
+    {t:'O nome do programa do cinema.', h:'O nome do programa não pertence a uma sessão. Atributo é uma informação que cada objeto guarda.'}]},
   metodo:{term:'Método', opts:[
     {t:'Uma informação guardada, como a capacidade.', h:'Informação guardada é atributo. Método é ação.'},
-    {t:'O molde de todas as sessões.', h:'O molde é a classe. Método é uma das ações que o molde define.'},
-    {t:'Uma sessão concreta, como a das 19h.', h:'Sessão concreta é objeto. Método é o que o objeto sabe fazer.'},
-    {t:'Uma ação que o objeto sabe executar, como vender ingressos.', ok:true}]}
+    {t:'Um tipo especial de poltrona.', h:'Poltrona é parte da sala. Método é algo que o objeto sabe fazer.'},
+    {t:'A sessão concreta das 19h.', h:'Sessão concreta é objeto. Método é o que o objeto sabe fazer.'},
+    {t:'Uma ação que o objeto sabe executar, como vender ingressos, com a regra dentro.', ok:true}]}
 };
 S.fixed = {};
 function renderFix(id){
@@ -1172,6 +1299,41 @@ $('#bNext').addEventListener('click', () => {
   const fresh = BUILD[S.build].lines; S.build++; renderBuilder(fresh);
 });
 
+/* ---------- ato 1: o cinema sem POO ---------- */
+function renderNotebook(){
+  const n = S.nb, over = n > 40, full = n === 40;
+  let seats = ''; for (let i = 0; i < 40; i++) seats += `<i class="${i < n ? 'v' : ''}"></i>`;
+  const msg = over ? `<b>${n} ingressos vendidos para 40 poltronas.</b> ${n - 40} pessoas compraram um lugar que não existe. O programa não conferiu nada, porque a regra não está em lugar nenhum: a venda é só uma conta solta.`
+    : full ? '<b>Lotou: 40 de 40.</b> E se mais alguém quiser comprar? O programa vai deixar? Tente.'
+    : n > 36 ? `Venda feita. Restam ${40 - n} poltronas.` : 'A sessão das 19h já tem 36 ingressos vendidos. Venda mais alguns.';
+  $('#notebook').className = 'notebook' + (over ? ' alarm' : '');
+  $('#notebook').innerHTML = `<div class="nb-head"><span>programa <b>sem POO</b></span><span>variáveis soltas</span></div>
+    <div class="postits">
+      <span class="postit" style="--r:-2deg">filme_19h = "Vingadores"</span><span class="postit" style="--r:1.5deg">sala_19h = "Sala 3"</span>
+      <span class="postit" style="--r:-1deg">capacidade_19h = 40</span><span class="postit hot" style="--r:2deg">vendidos_19h = ${n}</span>
+      <span class="postit dim" style="--r:-2.5deg">sala_22h = "IMAX"</span><span class="postit dim" style="--r:1deg">capacidade_22h = 60</span>
+    </div>
+    <div class="nb-op">Vender, aqui, é só esta conta: <code>vendidos_19h = vendidos_19h + 2</code></div>
+    <div class="nb-room"><div class="nb-seats" aria-label="Poltronas da Sala 3: ${Math.min(n,40)} de 40 vendidas">${seats}</div>
+      <div class="nb-ghosts${over ? ' on' : ''}"><div>${'<i></i>'.repeat(Math.max(0, n - 40))}</div>poltronas que não existem</div></div>
+    <div class="nb-row"><button class="btn ${over ? 'btn-ghost' : 'btn-primary pulse'}" id="nbSell" type="button">${over ? 'Recomeçar' : 'Vender 2 ingressos às 19h'}</button>
+      <span class="nb-count${over ? ' over' : ''}">vendidos: <b>${n}</b> de 40 poltronas</span></div>
+    <div class="nb-msg${over ? ' err' : ''}" aria-live="polite">${msg}</div>`;
+  $('#nbSell').addEventListener('click', () => { S.nb = S.nb > 40 ? 36 : S.nb + 2; renderNotebook(); });
+}
+function renderDemo(anim = {}){
+  $('#roomsDemo').innerHTML = roomHTML('demo', {force:true, plain:true, animate:anim.sell, glow:anim.sell, title:'Sala 3 · 19h'});
+  if (anim.deny){ const r = $('[data-room="demo"]'); r && r.classList.add('deny'); }
+}
+function demoSell(q){
+  const out = S.objs.demo.vender(q), ok = !out.startsWith('Venda recusada');
+  renderDemo(ok ? {sell:true} : {deny:true});
+  const m = $('#demoMsg');
+  m.className = 'demo-msg ' + (ok ? 'ok' : 'err');
+  m.innerHTML = ok ? `<b>${out}</b> A ação mudou, por dentro da sessão, a informação de vendidos.`
+                   : `<b>${out}</b> A ação conferiu a regra e recusou. É exatamente o que faltava no cinema sem POO.`;
+}
+
 /* ---------- renderização da sala ---------- */
 function roomHTML(key, opts = {}){
   const o = S.objs[key], ghost = !S.objs.made && !opts.force;
@@ -1188,13 +1350,13 @@ function roomHTML(key, opts = {}){
   }
   const hot = opts.hot || '';
   return `<div class="room${key === 'sessao_imax' ? ' imax' : ''}${ghost ? ' ghost' : ''}${opts.born ? ' born' : ''}${opts.glow ? ' glow' : ''}" data-room="${key}" role="img" aria-label="${o.sala}, ${o.horario}: ${o.vendidos} de ${o.capacidade} lugares vendidos">
-    <div class="room-head"><b>${key}</b><span>${o.sala} · ${o.horario}</span></div>
+    <div class="room-head"><b>${opts.title || key}</b><span>${o.sala} · ${o.horario}</span></div>
     <div class="screen"></div>
     <div class="seats">${rows}</div>
     <div class="stats">
       <span class="stat${hot === 'capacidade' ? ' hot' : ''}">capacidade <b>${ghost ? '?' : o.capacidade}</b></span>
       <span class="stat${hot === 'vendidos' ? ' hot' : ''}">vendidos <b>${ghost ? '?' : o.vendidos}</b></span>
-      <span class="stat${hot === 'disponiveis' ? ' hot' : ''}">disponiveis() <b>${ghost ? '?' : o.disponiveis()}</b></span>
+      <span class="stat${hot === 'disponiveis' ? ' hot' : ''}">${opts.plain ? 'livres' : 'disponiveis()'} <b>${ghost ? '?' : o.disponiveis()}</b></span>
     </div>
     <div class="legend"><span><i></i>livre</span><span><i class="s"></i>vendido</span></div>
   </div>`;
@@ -1224,6 +1386,8 @@ function renderStage(id, anim = {}){
     renderQueue(anim.sell);
     if (anim.deny){ const r = $('[data-room="sessao_19h"]', $('#roomsSyn')); r && r.classList.add('deny'); }
   }
+  if (id === 'sempoo') renderNotebook();
+  if (id === 'c-metodo') renderDemo(anim);
   if (id === 'fechamento') renderFinal();
   if (id === 'classe') renderBuilder(anim.named ? [0] : []);
 }
@@ -1326,6 +1490,7 @@ document.addEventListener('click', e => {
   const g = e.target.closest('[data-go="next"]'); if (g) go(S.step + 1);
   const o = e.target.closest('[data-open-lab]'); if (o && !o.disabled){ const id = o.closest('.step').dataset.lab; openLab(id); }
   const p = e.target.closest('[data-pred]'); if (p) testRule(p.dataset.pred);
+  const d = e.target.closest('[data-demo]'); if (d) demoSell(+d.dataset.demo);
 });
 
 /* ---------- teste da regra (previsão) ---------- */
@@ -1495,7 +1660,7 @@ $('#tSkip').addEventListener('click', () => { const fx = STEPS[S.step].fix; if (
 $('#tRestart').addEventListener('click', restart);
 function restart(){
   closeLab(); freshObjects(); Object.assign(S, {xp:0, badges:{}, done:{}, attempts:{}, hint:{}, ruleTested:false, attrRead:false});
-  $('#xpVal').textContent = 0; $$('.badge').forEach(b => b.className = 'badge'); S.build = 0; S.fixed = {}; Object.keys(FIX).forEach(renderFix);
+  $('#xpVal').textContent = 0; $$('.badge').forEach(b => b.className = 'badge'); S.build = 0; S.fixed = {}; Object.keys(FIX).forEach(renderFix); const dm = $('#demoMsg'); if (dm){ dm.className = 'demo-msg'; dm.textContent = 'Toque numa ação e veja a sessão responder.'; }
   $$('.step [data-open-lab]').forEach(b => { b.className = 'btn btn-primary pulse'; b.innerHTML = `<svg><use href="#i-code"/></svg> ${b.closest('[data-id="sintese"]') ? 'Abrir o desafio' : 'Abrir laboratório'}`; });
   seedChaos(); go(0, {quiet:true});
 }
