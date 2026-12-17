@@ -386,6 +386,41 @@ body.teacher .teacher-only{display:inline-flex !important}
 .chip-btn:hover{border-color:var(--gold);background:#f5c4511a}
 .chip-btn.sel{border-color:var(--gold);background:#f5c45126;color:var(--gold2);transform:translateY(-2px)}
 .cell .code .c{white-space:pre}
+/* ---------- fixação: arrastar o conceito ---------- */
+.fix{margin-bottom:1rem;border-radius:18px;background:linear-gradient(160deg,#1d1730,#120f1a);border:1px solid #b38cff55;padding:1rem 1rem 1.1rem;box-shadow:0 18px 40px #0006}
+.fix-head{display:flex;justify-content:space-between;align-items:center;font-family:var(--f-mono);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--violet)}
+.fix-head b{color:var(--gold2);font-weight:600}
+.fix-q{margin:.55rem 0 .7rem;font-weight:600;font-size:.98em}
+.token-row{display:flex;align-items:center;gap:.7rem;min-height:3.2rem}
+.token-row small{font-size:.78rem;color:var(--mute)}
+.token{display:inline-flex;align-items:center;padding:.45rem 1.1rem;border-radius:12px;background:linear-gradient(135deg,var(--gold2),var(--gold));color:#1d1404;font-family:var(--f-display);font-size:1.6rem;letter-spacing:.05em;line-height:1.1;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 8px 20px #f5c45140;animation:wiggle 2.4s ease-in-out infinite}
+@keyframes wiggle{0%,86%,100%{transform:none}90%{transform:rotate(-4deg)}94%{transform:rotate(4deg)}}
+.token.sel{outline:3px solid #fff;outline-offset:3px;animation:none}
+.token.lift{opacity:.25;animation:none}
+.token.ghost{position:fixed;z-index:200;pointer-events:none;left:0;top:0;animation:none;transform:translate(-50%,-50%) rotate(-5deg) scale(1.08);box-shadow:0 20px 40px #000a}
+.zones{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-top:.7rem}
+.zone{text-align:left;padding:.7rem .85rem;border-radius:12px;border:2px dashed #ffffff30;background:#ffffff08;font-size:.88rem;color:var(--ink2);line-height:1.38;min-height:4.4em;transition:border-color .2s,background .2s,transform .2s}
+.zone:hover,.zone.hover{border-color:var(--gold);background:#f5c45114;color:var(--ink)}
+.zone.hover{transform:scale(1.02)}
+.zone.wrong{border-color:var(--err);background:#ff6b6b14;animation:shake .45s}
+.zone.right{border-style:solid;border-color:var(--ok);background:#46d68c1a;color:var(--ink)}
+.zone .tok-mini{display:inline-block;font-family:var(--f-display);font-size:1.05rem;letter-spacing:.04em;color:#1d1404;background:var(--gold);padding:0 .45rem;border-radius:6px;margin-right:.35rem;animation:pop .4s var(--ease-back)}
+.fix-fb{display:none;margin-top:.6rem;padding:.65rem .85rem;border-radius:10px;font-size:.9rem;animation:rise .35s var(--ease-out)}
+.fix-fb.err{display:block;background:#ff6b6b14;border:1px solid #ff6b6b4d}
+.fix-fb.ok{display:block;background:#46d68c17;border:1px solid #46d68c55}
+.fix-fb strong{margin-right:.25rem}
+.fix-sum{display:none;align-items:center;gap:.6rem;font-size:.9rem}
+.fix-sum svg{width:20px;height:20px;color:var(--ok);flex:none}
+.fix.done{padding:.75rem 1rem;border-color:#46d68c55}
+.fix.done .fix-q,.fix.done .token-row,.fix.done .zones,.fix.done .fix-fb{display:none}
+.fix.done .fix-sum{display:flex;margin-top:.35rem}
+.btn[disabled]{opacity:.45;cursor:not-allowed;box-shadow:none}
+.btn[disabled].pulse::after{display:none}
+.veil-msg{display:none}
+.builder.veil .code,.builder.veil .bcap,.builder.veil .bfoot{filter:blur(5px);opacity:.35;pointer-events:none;user-select:none}
+.builder.veil .veil-msg{display:flex;position:absolute;inset:40px 0 0;z-index:3;align-items:center;justify-content:center;text-align:center;padding:1rem}
+.veil-msg span{display:flex;gap:.5rem;align-items:center;padding:.6rem 1rem;border-radius:99px;background:#15121f;border:1px solid var(--line);font-size:.88rem;color:var(--ink2)}
+.veil-msg svg{width:18px;height:18px;flex:none}
 /* ---------- toast de insígnia ---------- */
 .toast{position:fixed;z-index:110;left:50%;top:84px;translate:-50% -20px;display:flex;gap:.8rem;align-items:center;padding:.7rem 1.1rem .7rem .7rem;border-radius:99px;background:#1c1829f2;border:1px solid var(--gold);box-shadow:0 20px 50px #000a,0 0 30px #f5c45140;opacity:0;pointer-events:none;transition:all .5s var(--ease-back)}
 .toast.show{opacity:1;translate:-50% 0}
@@ -417,7 +452,7 @@ canvas#fx{position:fixed;inset:0;z-index:115;pointer-events:none}
   .brand{grid-area:b}.hud{grid-area:h;justify-self:end}.journey{grid-area:j}
   .lead{max-width:none}
 }
-@media (max-width:560px){.def > div{grid-template-columns:1fr;gap:.2rem}}
+@media (max-width:560px){.def > div{grid-template-columns:1fr;gap:.2rem}.zones{grid-template-columns:1fr}.zone{min-height:0}.token{font-size:1.4rem}}
 @media (max-width:560px){
   .brand small{display:none}.brand{font-size:1.1rem;white-space:nowrap;gap:.45rem;min-width:0}.brand > div{overflow:hidden;text-overflow:ellipsis}.brand svg{width:28px;height:28px}
   .hud{gap:.45rem}.badges{gap:3px}
@@ -553,6 +588,7 @@ canvas#fx{position:fixed;inset:0;z-index:115;pointer-events:none}
       </div>
     </div>
     <div class="stage">
+      <div class="fix" data-fix="poo"></div>
       <div class="chaos" id="chaos" aria-label="Variáveis soltas espalhadas">
         <div class="counter"><b id="varCount">10</b><span>variáveis soltas<br>para <span id="sesCount">2</span> sessões</span></div>
       </div>
@@ -574,7 +610,9 @@ canvas#fx{position:fixed;inset:0;z-index:115;pointer-events:none}
       </div>
     </div>
     <div class="stage">
-      <div class="builder" id="bp">
+      <div class="fix" data-fix="classe"></div>
+      <div class="builder veil" id="bp">
+        <div class="veil-msg"><span><svg><use href="#i-lock"/></svg> Fixe o conceito de classe para ver o código</span></div>
         <div class="stamp">MOLDE</div>
         <div class="bh"><span><b>sessao.py</b> · construindo o molde</span><span id="bCount">0 / 5</span></div>
         <div class="code" id="bCode"></div>
@@ -602,6 +640,7 @@ canvas#fx{position:fixed;inset:0;z-index:115;pointer-events:none}
       </div>
     </div>
     <div class="stage">
+      <div class="fix" data-fix="objeto"></div>
       <div class="rooms two" id="roomsObj"></div>
     </div>
   </section>
@@ -621,6 +660,7 @@ canvas#fx{position:fixed;inset:0;z-index:115;pointer-events:none}
       </div>
     </div>
     <div class="stage">
+      <div class="fix" data-fix="atributo"></div>
       <div class="rooms" id="roomsAttr"></div>
       <div class="objcard" id="objAttr"></div>
     </div>
@@ -641,6 +681,7 @@ canvas#fx{position:fixed;inset:0;z-index:115;pointer-events:none}
       </div>
     </div>
     <div class="stage">
+      <div class="fix" data-fix="metodo"></div>
       <div class="rooms" id="roomsMeth"></div>
       <div id="ruleZone"></div>
     </div>
@@ -766,13 +807,13 @@ freshObjects();
 
 /* ---------- etapas e tempos (em segundos) ---------- */
 const STEPS = [
-  {id:'abertura',  name:'A missão',  t:[0,45]},
-  {id:'problema',  name:'O problema',t:[45,120]},
-  {id:'classe',    name:'Classe',    t:[120,315], lab:'classe'},
-  {id:'objeto',    name:'Objeto',    t:[315,450], lab:'objeto'},
-  {id:'atributo',  name:'Atributo',  t:[450,570], lab:'atributo'},
-  {id:'metodo',    name:'Método',    t:[570,705], lab:'metodo'},
-  {id:'sintese',   name:'Desafio',   t:[705,780], lab:'sintese'},
+  {id:'abertura',  name:'A missão',  t:[0,40]},
+  {id:'problema',  name:'O problema',t:[40,140], fix:'poo'},
+  {id:'classe',    name:'Classe',    t:[140,340], lab:'classe', fix:'classe'},
+  {id:'objeto',    name:'Objeto',    t:[340,470], lab:'objeto', fix:'objeto'},
+  {id:'atributo',  name:'Atributo',  t:[470,580], lab:'atributo', fix:'atributo'},
+  {id:'metodo',    name:'Método',    t:[580,710], lab:'metodo', fix:'metodo'},
+  {id:'sintese',   name:'Desafio',   t:[710,780], lab:'sintese'},
   {id:'fechamento',name:'Fechamento',t:[780,840]}
 ];
 const BADGES = [
@@ -1002,6 +1043,100 @@ const LABS = {
   }
 };
 
+/* ---------- fixação: arrastar o conceito até a definição ---------- */
+const FIX = {
+  poo:{term:'POO', label:'Programação Orientada a Objetos', opts:[
+    {t:'Uma linguagem de programação criada para fazer sites.', h:'POO não é uma linguagem. É uma forma de organizar o código, usada em Python, Java, C# e outras.'},
+    {t:'Uma forma de programar que organiza o código em objetos, cada um juntando dados e ações de algo do mundo real.', ok:true},
+    {t:'Guardar cada informação numa variável separada.', h:'Isso é justamente o problema das variáveis soltas, que a POO resolve.'},
+    {t:'Um banco de dados que guarda os ingressos vendidos.', h:'Banco de dados guarda informações. A POO organiza o código do programa.'}]},
+  classe:{term:'Classe', opts:[
+    {t:'Uma sessão específica, como a Sala 3 às 19h.', h:'Uma sessão específica é um objeto, uma coisa concreta. A classe é a descrição geral.'},
+    {t:'Uma informação guardada, como a capacidade.', h:'Informação guardada é atributo. A classe descreve tudo o que um tipo de coisa tem e faz.'},
+    {t:'Uma ação, como vender ingresso.', h:'Ação é método. A classe é o molde que reúne informações e ações.'},
+    {t:'A descrição de um tipo de coisa: o que toda coisa desse tipo guarda e sabe fazer. O molde.', ok:true}]},
+  objeto:{term:'Objeto', opts:[
+    {t:'Uma coisa concreta criada a partir da classe, com valores próprios.', ok:true},
+    {t:'O molde que descreve todas as sessões.', h:'O molde é a classe. O objeto é o que nasce dele.'},
+    {t:'Uma ação que a sessão executa.', h:'Ação é método. O objeto é quem executa a ação.'},
+    {t:'Um número guardado dentro da sessão.', h:'Número guardado é atributo. O objeto é a sessão inteira.'}]},
+  atributo:{term:'Atributo', opts:[
+    {t:'Uma ação, como vender ingressos.', h:'Ação é método. Atributo não faz nada: ele guarda.'},
+    {t:'A sessão das 22h na IMAX.', h:'Uma sessão concreta é um objeto. Atributo é uma informação dentro dela.'},
+    {t:'Uma informação que o objeto guarda, como capacidade ou vendidos.', ok:true},
+    {t:'O molde de todas as sessões.', h:'O molde é a classe. Atributo é cada informação que o molde manda guardar.'}]},
+  metodo:{term:'Método', opts:[
+    {t:'Uma informação guardada, como a capacidade.', h:'Informação guardada é atributo. Método é ação.'},
+    {t:'O molde de todas as sessões.', h:'O molde é a classe. Método é uma das ações que o molde define.'},
+    {t:'Uma sessão concreta, como a das 19h.', h:'Sessão concreta é objeto. Método é o que o objeto sabe fazer.'},
+    {t:'Uma ação que o objeto sabe executar, como vender ingressos.', ok:true}]}
+};
+S.fixed = {};
+function renderFix(id){
+  const host = $(`[data-fix="${id}"]`), F = FIX[id]; if (!host) return;
+  const ok = F.opts.find(o => o.ok);
+  host.classList.toggle('done', !!S.fixed[id]);
+  host.innerHTML = `<div class="fix-head"><span>Fixe o conceito</span><b>+50 XP</b></div>
+    <p class="fix-q">Arraste <b>${F.label || F.term}</b> até a definição correta.</p>
+    <div class="token-row"><button class="token" type="button" aria-label="Arrastar ${F.term}. Ou toque aqui e depois na definição">${F.term}</button><small>arraste, ou toque e depois toque na definição</small></div>
+    <div class="fix-fb" aria-live="polite"></div>
+    <div class="zones">${F.opts.map((o,i) => `<button class="zone" type="button" data-i="${i}">${o.t}</button>`).join('')}</div>
+    <div class="fix-sum"><svg><use href="#i-check"/></svg><div><b>${F.term}:</b> ${ok.t}</div></div>`;
+  if (!S.fixed[id]) bindFix(host, id);
+}
+function bindFix(host, id){
+  const F = FIX[id], tok = $('.token', host), zones = $$('.zone', host), fb = $('.fix-fb', host);
+  let ghost = null, start = null, moved = false, over = null;
+  const zoneAt = (x, y) => { const el = document.elementFromPoint(x, y); return el && el.closest ? el.closest(`[data-fix="${id}"] .zone`) : null; };
+  const drop = z => {
+    if (!z || S.fixed[id]) return;
+    const o = F.opts[+z.dataset.i];
+    tok.classList.remove('sel');
+    if (o.ok){
+      S.fixed[id] = true;
+      z.classList.add('right'); z.innerHTML = `<span class="tok-mini">${F.term}</span>${o.t}`;
+      tok.style.visibility = 'hidden';
+      fb.className = 'fix-fb ok'; fb.innerHTML = '<strong>Conceito fixado.</strong>Agora sim, vamos ver isso funcionando.';
+      addXP(50, z); const r = z.getBoundingClientRect(); burst(r.left + r.width/2, r.top + r.height/2, 50);
+      setTimeout(() => { host.classList.add('done'); if (id === 'classe') renderBuilder(); updateNav(); }, 1300);
+      updateNav();
+    } else {
+      z.classList.remove('wrong'); void z.offsetWidth; z.classList.add('wrong');
+      fb.className = 'fix-fb err'; fb.innerHTML = `<strong>Ainda não.</strong>${o.h} Tente outra definição.`;
+      fb.style.animation = 'none'; void fb.offsetWidth; fb.style.animation = '';
+    }
+  };
+  tok.addEventListener('pointerdown', e => {
+    if (S.fixed[id]) return;
+    start = {x:e.clientX, y:e.clientY}; moved = false;
+    tok.setPointerCapture(e.pointerId);
+  });
+  tok.addEventListener('pointermove', e => {
+    if (!start) return;
+    if (!moved && Math.hypot(e.clientX - start.x, e.clientY - start.y) > 6){
+      moved = true; ghost = tok.cloneNode(true); ghost.classList.add('ghost'); ghost.classList.remove('sel'); document.body.append(ghost); tok.classList.add('lift');
+    }
+    if (moved){
+      ghost.style.left = e.clientX + 'px'; ghost.style.top = e.clientY + 'px';
+      const z = zoneAt(e.clientX, e.clientY);
+      if (z !== over){ over && over.classList.remove('hover'); over = z; over && over.classList.add('hover'); }
+    }
+  });
+  const end = e => {
+    if (!start) return;
+    if (moved){ ghost && ghost.remove(); ghost = null; tok.classList.remove('lift'); over && over.classList.remove('hover'); drop(zoneAt(e.clientX, e.clientY)); over = null; }
+    else tok.classList.toggle('sel');
+    start = null;
+  };
+  tok.addEventListener('pointerup', end);
+  tok.addEventListener('pointercancel', () => { ghost && ghost.remove(); ghost = null; tok.classList.remove('lift'); start = null; });
+  tok.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); tok.classList.toggle('sel'); if (tok.classList.contains('sel')) zones[0].focus(); } });
+  zones.forEach(z => z.addEventListener('click', () => {
+    if (tok.classList.contains('sel')) drop(z);
+    else { fb.className = 'fix-fb err'; fb.innerHTML = `<strong>Primeiro pegue o conceito.</strong>Arraste <b>${F.term}</b> até aqui, ou toque nele e depois nesta definição.`; }
+  }));
+}
+
 /* ---------- construtor da classe, parte por parte ---------- */
 const BUILD = [
   {lines:[1], cap:'<code>__init__</code> é o momento em que uma sessão nasce. Ele recebe as informações que toda sessão precisa ter. <code>self</code> quer dizer: esta sessão aqui, a que está nascendo.'},
@@ -1028,6 +1163,7 @@ function renderBuilder(fresh = []){
   b.innerHTML = end ? '<svg><use href="#i-check"/></svg> Corpo do molde construído' : '<svg><use href="#i-code"/></svg> Construir próxima parte';
   b.className = end ? 'btn btn-done' : 'btn btn-primary pulse';
   $('#bp').classList.toggle('on', !!S.done.classe);
+  $('#bp').classList.toggle('veil', !S.fixed.classe);
   const cta = $('[data-id="classe"] [data-open-lab]');
   if (cta && !S.done.classe) cta.classList.toggle('pulse', end);
 }
@@ -1153,7 +1289,7 @@ function buildJourney(){
   $$('#journey button').forEach(b => b.addEventListener('click', () => { const i = +b.dataset.i; if (canReach(i)) go(i); else flashGate(); }));
   $('#badges').innerHTML = BADGES.map(b => `<span class="badge" data-b="${b.id}" title="Insígnia ${b.name}"><svg><use href="#${b.icon}"/></svg></span>`).join('');
 }
-const labDone = i => !STEPS[i].lab || S.done[STEPS[i].lab];
+const labDone = i => (!STEPS[i].fix || S.fixed[STEPS[i].fix]) && (!STEPS[i].lab || S.done[STEPS[i].lab]);
 function canReach(i){ if (S.teacher) return true; for (let k = 0; k < i; k++) if (!labDone(k)) return false; return true; }
 function go(i, opts = {}){
   i = Math.max(0, Math.min(STEPS.length - 1, i));
@@ -1175,17 +1311,20 @@ function updateNav(){
   $$('#journey button').forEach((b,k) => { b.classList.toggle('here', k === i); b.classList.toggle('done', !!(k < i || (STEPS[k].lab && S.done[STEPS[k].lab]))); });
   $$('.step [data-open-lab]').forEach(b => {
     const id = b.closest('.step').dataset.lab;
-    if (S.done[id]){ b.classList.remove('pulse'); b.innerHTML = '<svg><use href="#i-check"/></svg> Laboratório concluído'; b.className = 'btn btn-done'; }
+    const fx = (STEPS.find(x => x.lab === id) || {}).fix;
+    if (S.done[id]){ b.disabled = false; b.classList.remove('pulse'); b.innerHTML = '<svg><use href="#i-check"/></svg> Laboratório concluído'; b.className = 'btn btn-done'; }
+    else if (fx && !S.fixed[fx]){ b.disabled = true; b.className = 'btn btn-primary'; b.innerHTML = '<svg><use href="#i-lock"/></svg> Fixe o conceito para abrir o laboratório'; }
+    else if (b.disabled){ b.disabled = false; b.className = 'btn btn-primary' + (id === 'classe' ? '' : ' pulse'); b.innerHTML = '<svg><use href="#i-code"/></svg> Abrir laboratório'; if (id === 'classe') renderBuilder(); }
   });
   $('#tpStep').textContent = `${i+1}/${STEPS.length}`;
   $('#plan').textContent = `${STEPS[i].name}: previsto de ${fmt(STEPS[i].t[0])} a ${fmt(STEPS[i].t[1])}`;
 }
 function flashGate(){ const n = $('#nav'); n.classList.add('locked'); const g = $('.gate'); g.animate([{transform:'translateY(0)'},{transform:'translateY(-6px)'},{transform:'translateY(0)'}], {duration:400}); }
 $('#prev').addEventListener('click', () => go(S.step - 1));
-$('#next').addEventListener('click', () => { if (labDone(S.step) || S.teacher) go(S.step + 1); else { flashGate(); openLab(STEPS[S.step].lab); } });
+$('#next').addEventListener('click', () => { const st = STEPS[S.step]; if (labDone(S.step) || S.teacher) go(S.step + 1); else { flashGate(); if (st.fix && !S.fixed[st.fix]){ const h = $(`[data-fix="${st.fix}"]`); h && h.scrollIntoView({behavior:'smooth', block:'center'}); } else openLab(st.lab); } });
 document.addEventListener('click', e => {
   const g = e.target.closest('[data-go="next"]'); if (g) go(S.step + 1);
-  const o = e.target.closest('[data-open-lab]'); if (o){ const id = o.closest('.step').dataset.lab; openLab(id); }
+  const o = e.target.closest('[data-open-lab]'); if (o && !o.disabled){ const id = o.closest('.step').dataset.lab; openLab(id); }
   const p = e.target.closest('[data-pred]'); if (p) testRule(p.dataset.pred);
 });
 
@@ -1352,11 +1491,11 @@ $('#tpMin').addEventListener('click', e => { e.stopPropagation(); $('#teacher').
 $('#tStart').addEventListener('click', () => { if (!T.run){ T.run = true; T.base = Date.now(); } });
 $('#tPause').addEventListener('click', () => { if (T.run){ T.acc += Date.now() - T.base; T.run = false; } });
 $('#tZero').addEventListener('click', () => { T.run = false; T.acc = 0; });
-$('#tSkip').addEventListener('click', () => { const id = STEPS[S.step].lab; if (id && !S.done[id]) complete(id, true); go(S.step + 1); });
+$('#tSkip').addEventListener('click', () => { const fx = STEPS[S.step].fix; if (fx && !S.fixed[fx]){ S.fixed[fx] = true; renderFix(fx); } const id = STEPS[S.step].lab; if (id && !S.done[id]) complete(id, true); go(S.step + 1); });
 $('#tRestart').addEventListener('click', restart);
 function restart(){
   closeLab(); freshObjects(); Object.assign(S, {xp:0, badges:{}, done:{}, attempts:{}, hint:{}, ruleTested:false, attrRead:false});
-  $('#xpVal').textContent = 0; $$('.badge').forEach(b => b.className = 'badge'); S.build = 0;
+  $('#xpVal').textContent = 0; $$('.badge').forEach(b => b.className = 'badge'); S.build = 0; S.fixed = {}; Object.keys(FIX).forEach(renderFix);
   $$('.step [data-open-lab]').forEach(b => { b.className = 'btn btn-primary pulse'; b.innerHTML = `<svg><use href="#i-code"/></svg> ${b.closest('[data-id="sintese"]') ? 'Abrir o desafio' : 'Abrir laboratório'}`; });
   seedChaos(); go(0, {quiet:true});
 }
@@ -1380,6 +1519,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ---------- preload ---------- */
+Object.keys(FIX).forEach(renderFix);
 buildJourney(); go(0, {quiet:true});
 const pre = $('#preload'), bar = $('#loadBar'), num = $('#leaderNum');
 let opened = false;
