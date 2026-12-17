@@ -1,0 +1,1277 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Missão Pré-venda: POO em Python</title>
+<meta name="description" content="Aula interativa de Programação Orientada a Objetos em Python: classe, objeto, atributo e método construindo o sistema de venda de ingressos de uma sessão de cinema. Prof. Leônidas Leandro.">
+<meta name="theme-color" content="#08070d">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2308070d'/%3E%3Cpath d='M14 22h36v24H14z' fill='%23f5c451'/%3E%3Ccircle cx='14' cy='34' r='5' fill='%2308070d'/%3E%3Ccircle cx='50' cy='34' r='5' fill='%2308070d'/%3E%3C/svg%3E">
+<style>
+@property --ang { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+@property --glow { syntax: '<number>'; inherits: false; initial-value: 0; }
+
+:root{
+  --bg:#08070d; --bg2:#100e18; --panel:#15121f; --panel2:#1c1829; --line:#2c2640;
+  --ink:#fff6e3; --ink2:#cfc6b4; --mute:#8e8698;
+  --gold:#f5c451; --gold2:#ffdd8a; --red:#d7263d; --velvet:#7a0f22;
+  --teal:#4fe3c1; --blue:#7aa2ff; --violet:#b38cff; --ok:#46d68c; --err:#ff6b6b;
+  --seat:#3a3350; --seat-top:#4a4266; --sold:#d7263d; --sold-top:#ff4d61;
+  --radius:18px;
+  --f-display:'Bebas Neue', Impact, 'Arial Narrow', sans-serif;
+  --f-body:'Space Grotesk', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --f-mono:'JetBrains Mono', ui-monospace, 'Cascadia Code', Consolas, monospace;
+  --ease-out: cubic-bezier(.16,1,.3,1);
+  --ease-back: cubic-bezier(.34,1.56,.64,1);
+  color-scheme: dark;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;overflow-x:clip}
+body{
+  min-height:100dvh;background:var(--bg);color:var(--ink);font-family:var(--f-body);
+  font-size:clamp(15px,1.05vw + 8px,19px);line-height:1.5;overflow-x:hidden;
+}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- atmosfera: feixe do projetor + grão de filme ---------- */
+.atmos{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.atmos .beam{
+  position:absolute;left:50%;top:-30vh;width:160vmax;height:160vmax;translate:-50% 0;
+  background:conic-gradient(from 160deg at 50% 0%, transparent 0deg, rgba(245,196,81,.08) 14deg, rgba(255,240,200,.13) 20deg, rgba(245,196,81,.08) 26deg, transparent 40deg);
+  filter:blur(8px);animation:flicker 4s infinite steps(1);
+}
+.atmos .dust{position:absolute;inset:0;background-image:radial-gradient(1px 1px at 20% 30%,#fff8 50%,transparent 51%),radial-gradient(1px 1px at 70% 20%,#fff6 50%,transparent 51%),radial-gradient(1.5px 1.5px at 45% 60%,#ffd9 50%,transparent 51%),radial-gradient(1px 1px at 85% 70%,#fff5 50%,transparent 51%),radial-gradient(1px 1px at 10% 80%,#fff6 50%,transparent 51%);background-size:600px 600px;animation:drift 60s linear infinite;opacity:.6}
+.atmos .vignette{position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 20%,transparent 40%,#000a 100%)}
+.grain{position:fixed;inset:-50%;z-index:60;pointer-events:none;opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation:grain 1s steps(6) infinite}
+@keyframes flicker{0%,100%{opacity:1}47%{opacity:.85}50%{opacity:.95}73%{opacity:.9}}
+@keyframes drift{to{background-position:600px -600px}}
+@keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-3%)}60%{transform:translate(-2%,-1%)}80%{transform:translate(3%,3%)}100%{transform:translate(0,0)}}
+
+/* ---------- preload: contagem de rolo de filme ---------- */
+.preload{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:#060509;transition:opacity .6s var(--ease-out),visibility .6s}
+.preload.out{opacity:0;visibility:hidden}
+.leader{position:relative;width:min(56vmin,320px);aspect-ratio:1;display:grid;place-items:center}
+.leader::before{content:"";position:absolute;inset:0;border-radius:50%;
+  background:conic-gradient(from 0deg, #f5c45133 var(--ang), transparent var(--ang));
+  border:2px solid #f5c45155;animation:sweep 1s linear infinite}
+.leader::after{content:"";position:absolute;inset:12%;border-radius:50%;border:2px solid #f5c45140}
+.leader .cross{position:absolute;inset:0;background:linear-gradient(#f5c45130,#f5c45130) center/2px 100% no-repeat,linear-gradient(#f5c45130,#f5c45130) center/100% 2px no-repeat}
+.leader .num{font-family:var(--f-display);font-size:clamp(90px,24vmin,180px);color:var(--gold);line-height:1;text-shadow:0 0 40px #f5c45166}
+.preload .cap{position:absolute;bottom:12vh;left:50%;translate:-50% 0;text-align:center;font-family:var(--f-mono);font-size:.8rem;letter-spacing:.25em;color:var(--mute);text-transform:uppercase}
+.preload .bar{width:min(240px,60vw);height:3px;background:#ffffff14;border-radius:3px;margin:.8rem auto 0;overflow:hidden}
+.preload .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--red),var(--gold));transition:width .3s}
+.preload .skip{position:absolute;top:1.2rem;right:1.2rem;font-size:.8rem;color:var(--mute);padding:.5rem .8rem;border:1px solid var(--line);border-radius:99px}
+@keyframes sweep{from{--ang:0deg}to{--ang:360deg}}
+
+/* ---------- cortinas ---------- */
+.curtain{position:fixed;top:0;bottom:0;width:51vw;z-index:90;pointer-events:none;
+  background:
+    linear-gradient(180deg,#0006,transparent 18%,transparent 85%,#000a),
+    repeating-linear-gradient(90deg,#5c0a1a 0 2.2vw,#9b1530 3.6vw,#6d0d20 5.2vw,#5c0a1a 6vw);
+  box-shadow:inset 0 -30px 60px #000a;transition:transform 1.4s var(--ease-out)}
+.curtain.l{left:0;transform-origin:left}.curtain.r{right:0;transform-origin:right}
+.curtain::after{content:"";position:absolute;left:0;right:0;top:0;height:9vh;background:linear-gradient(#3d0612,#7a0f22);box-shadow:0 8px 20px #000a}
+body.open .curtain.l{transform:translateX(-102%)}
+body.open .curtain.r{transform:translateX(102%)}
+
+/* ---------- topo ---------- */
+.top{position:sticky;top:0;z-index:30;display:grid;grid-template-columns:auto 1fr auto;gap:1rem;align-items:center;
+  padding:.7rem clamp(16px,3vw,36px);background:color-mix(in oklab,var(--bg) 78%,transparent);backdrop-filter:blur(14px) saturate(1.4);border-bottom:1px solid #ffffff10}
+.brand{display:flex;align-items:center;gap:.6rem;font-family:var(--f-display);font-size:1.5rem;letter-spacing:.04em;line-height:1}
+.brand small{display:block;font-family:var(--f-body);font-size:.68rem;letter-spacing:.08em;color:var(--mute);text-transform:uppercase}
+.brand svg{width:34px;height:34px;flex:none}
+.journey{display:flex;gap:6px;justify-content:center;align-items:center;min-width:0}
+.journey button{position:relative;height:8px;flex:1;max-width:70px;border-radius:99px;background:#ffffff14;overflow:hidden;transition:transform .2s}
+.journey button:hover{transform:scaleY(1.5)}
+.journey button::after{content:"";position:absolute;inset:0;transform:scaleX(0);transform-origin:left;background:linear-gradient(90deg,var(--red),var(--gold));transition:transform .6s var(--ease-out)}
+.journey button.done::after,.journey button.here::after{transform:scaleX(1)}
+.journey button.here{box-shadow:0 0 0 2px #f5c45166}
+.hud{display:flex;align-items:center;gap:.8rem}
+.xp{display:flex;align-items:center;gap:.4rem;font-family:var(--f-mono);font-weight:700;font-size:.95rem;padding:.35rem .7rem;border-radius:99px;background:#f5c4511a;border:1px solid #f5c45140;color:var(--gold2)}
+.xp.bump{animation:bump .6s var(--ease-back)}
+@keyframes bump{30%{transform:scale(1.25)}}
+.badges{display:flex;gap:5px}
+.badge{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#ffffff0d;border:1px dashed #ffffff26;color:#ffffff40;transition:all .5s var(--ease-back)}
+.badge svg{width:16px;height:16px}
+.badge.on{background:radial-gradient(circle at 30% 30%,var(--gold2),var(--gold) 50%,#b8862a);border:1px solid var(--gold2);color:#2a1d05;box-shadow:0 0 18px #f5c45180;transform:rotate(360deg)}
+.badge.seen{border:1px solid var(--blue);color:var(--blue);background:#7aa2ff1a}
+
+/* ---------- etapas ---------- */
+main{position:relative;z-index:1;width:min(1240px,100%);margin:0 auto;padding:clamp(18px,3vw,40px) clamp(16px,3vw,36px) 120px}
+.step{display:none;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(20px,4vw,56px);align-items:center;min-height:calc(100dvh - 230px)}
+.step.active{display:grid;animation:enter .7s var(--ease-out) both}
+.step.active.back{animation-name:enterBack}
+@keyframes enter{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
+@keyframes enterBack{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:none}}
+.step.active .copy > *{animation:rise .7s var(--ease-out) both}
+.step.active .copy > *:nth-child(2){animation-delay:.06s}.step.active .copy > *:nth-child(3){animation-delay:.12s}
+.step.active .copy > *:nth-child(4){animation-delay:.18s}.step.active .copy > *:nth-child(5){animation-delay:.24s}.step.active .copy > *:nth-child(6){animation-delay:.3s}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.kicker{display:inline-flex;align-items:center;gap:.5rem;font-family:var(--f-mono);font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.kicker::before{content:"";width:22px;height:2px;background:currentColor}
+h1,h2{font-family:var(--f-display);font-weight:400;letter-spacing:.02em;line-height:.95;margin:.4rem 0 .8rem}
+h1{font-size:clamp(3rem,7vw,6.2rem)}
+h2{font-size:clamp(2.6rem,5.5vw,4.8rem)}
+h2 .tag{display:block;font-family:var(--f-body);font-size:.32em;letter-spacing:.02em;color:var(--ink2);font-weight:500;margin-top:.5rem;line-height:1.3}
+.lead{font-size:1.08em;color:var(--ink2);max-width:38ch}
+.lead b,.copy p b{color:var(--ink);font-weight:600}
+.copy p + p{margin-top:.8rem}
+.concept{display:flex;gap:.9rem;align-items:flex-start;margin-top:1.2rem;padding:1rem 1.1rem;border-radius:var(--radius);background:linear-gradient(135deg,#f5c45114,#d7263d10);border:1px solid #f5c45133}
+.concept .ic{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--gold);color:#1d1404}
+.concept .ic svg{width:22px;height:22px}
+.concept strong{display:block;font-size:1.05em}
+.concept span{color:var(--ink2);font-size:.95em}
+.cta-row{display:flex;flex-wrap:wrap;gap:.7rem;margin-top:1.4rem}
+.btn{position:relative;display:inline-flex;align-items:center;gap:.55rem;padding:.85rem 1.25rem;border-radius:14px;font-weight:600;line-height:1.1;transition:transform .2s var(--ease-out),box-shadow .2s,background .2s;isolation:isolate}
+.btn svg{width:20px;height:20px;flex:none}
+.btn-primary{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#1d1404;box-shadow:0 8px 24px #f5c45140,inset 0 1px 0 #fff8}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 12px 32px #f5c45166,inset 0 1px 0 #fff8}
+.btn-primary.pulse::after{content:"";position:absolute;inset:-4px;border-radius:18px;border:2px solid var(--gold);animation:ring 1.8s infinite;z-index:-1}
+@keyframes ring{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(1.12)}}
+.btn-ghost{background:#ffffff0d;border:1px solid #ffffff1f}
+.btn-ghost:hover{background:#ffffff17}
+.btn-done{background:#46d68c1f;border:1px solid #46d68c66;color:#9ff0c4}
+.stage{position:relative;min-width:0}
+
+/* ---------- marquee e ingresso ---------- */
+.marquee{position:relative;padding:clamp(18px,3vw,30px);border-radius:22px;background:linear-gradient(160deg,#1b1526,#110e19);
+  box-shadow:0 30px 80px #0009,inset 0 0 0 2px #f5c45133}
+.marquee::before{content:"";position:absolute;inset:7px;border-radius:16px;pointer-events:none;
+  background:radial-gradient(circle,#ffe7a8 0 2.6px,transparent 3.2px) 0 0/22px 22px;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;padding:6px;
+  animation:chase 1.2s steps(2) infinite;filter:drop-shadow(0 0 4px #f5c451)}
+@keyframes chase{50%{background-position:11px 0}}
+.ticket{position:relative;padding:1.3rem 1.4rem;border-radius:16px;background:linear-gradient(135deg,#fff2d0,#f5c451);color:#2a1a06;
+  -webkit-mask:radial-gradient(circle 12px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 12px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat;
+  mask:radial-gradient(circle 12px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 12px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat}
+.ticket .lbl{font-family:var(--f-mono);font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;opacity:.7}
+.ticket .q{font-family:var(--f-display);font-size:clamp(1.7rem,3.2vw,2.5rem);line-height:1;margin-top:.3rem}
+.ticket hr{border:0;border-top:2px dashed #2a1a0640;margin:1rem 0}
+.route{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem;margin-top:1rem}
+.route div{padding:.7rem .4rem;border-radius:12px;background:#ffffff0a;border:1px solid #ffffff14;text-align:center;font-size:.8rem;color:var(--ink2)}
+.route div b{display:block;font-family:var(--f-display);font-size:1.5rem;color:var(--gold);letter-spacing:.03em;line-height:1}
+.note{margin-top:1rem;font-size:.82rem;color:var(--mute);display:flex;gap:.5rem;align-items:center}
+.note svg{width:16px;height:16px;flex:none;color:var(--teal)}
+
+/* ---------- problema: variáveis soltas ---------- */
+.chaos{position:relative;height:clamp(300px,42vh,420px);border-radius:var(--radius);background:#0f0d16;border:1px solid var(--line);overflow:hidden}
+.chip{position:absolute;font-family:var(--f-mono);font-size:clamp(.62rem,1.2vw,.8rem);padding:.3rem .55rem;border-radius:8px;background:#1d1a2a;border:1px solid #352f4c;color:#cfc6ff;white-space:nowrap;
+  animation:float var(--d,6s) ease-in-out infinite alternate;animation-delay:var(--dl,0s)}
+.chip.red{color:#ffb3bd;border-color:#5a2635}
+.chip.new{animation:pop .5s var(--ease-back) both, float var(--d,6s) ease-in-out .5s infinite alternate}
+@keyframes float{to{transform:translate(var(--x,8px),var(--y,-10px)) rotate(var(--r,2deg))}}
+@keyframes pop{from{opacity:0;transform:scale(.3)}}
+.counter{position:absolute;left:50%;bottom:16px;translate:-50% 0;display:flex;gap:1rem;align-items:center;padding:.6rem 1rem;border-radius:14px;background:#08070dcc;backdrop-filter:blur(6px);border:1px solid var(--line);white-space:nowrap}
+.counter b{font-family:var(--f-display);font-size:2rem;color:var(--red);line-height:1}
+.counter span{font-size:.8rem;color:var(--ink2);line-height:1.2}
+
+/* ---------- molde (blueprint) ---------- */
+.blueprint{position:relative;padding:1.4rem;border-radius:var(--radius);
+  background:linear-gradient(#7aa2ff12 1px,transparent 1px) 0 0/22px 22px,linear-gradient(90deg,#7aa2ff12 1px,transparent 1px) 0 0/22px 22px,#0e1324;
+  border:2px dashed #7aa2ff55;transition:all .8s var(--ease-out);overflow:hidden}
+.blueprint .head{display:flex;justify-content:space-between;align-items:center;font-family:var(--f-mono);color:var(--blue);font-size:.85rem}
+.blueprint .name{font-family:var(--f-display);font-size:clamp(2.2rem,4.5vw,3.2rem);color:#dfe7ff;letter-spacing:.04em;line-height:1;margin:.4rem 0 1rem;filter:blur(6px);opacity:.35;transition:all .8s var(--ease-out)}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.55rem}
+.field{padding:.55rem .7rem;border-radius:10px;border:1px dashed #7aa2ff44;font-family:var(--f-mono);font-size:.82rem;color:#aebfff;background:#7aa2ff0a}
+.field i{display:block;font-style:normal;color:#6b7aa8;font-size:.72rem}
+.methods{margin-top:.8rem;display:flex;flex-wrap:wrap;gap:.5rem}
+.meth{padding:.45rem .7rem;border-radius:99px;font-family:var(--f-mono);font-size:.8rem;background:#4fe3c114;border:1px dashed #4fe3c155;color:#9ff3df}
+.lock{position:absolute;inset:0;display:grid;place-items:center;border-radius:var(--radius);background:#08070d99;backdrop-filter:blur(2px);transition:all .6s var(--ease-out)}
+.lock span{display:flex;gap:.5rem;align-items:center;padding:.6rem 1rem;border-radius:99px;background:#15121f;border:1px solid var(--line);font-size:.85rem;color:var(--ink2)}
+.lock svg{width:18px;height:18px}
+.blueprint.on{border-style:solid;border-color:var(--blue);box-shadow:0 0 0 6px #7aa2ff14,0 20px 60px #7aa2ff26}
+.blueprint.on .name{filter:none;opacity:1}
+.blueprint.on .lock{opacity:0;visibility:hidden;transform:scale(1.05)}
+.stamp{position:absolute;top:14px;right:14px;rotate:-10deg;font-family:var(--f-display);font-size:1.3rem;color:var(--blue);border:3px solid var(--blue);padding:.1rem .6rem;border-radius:8px;opacity:0;transform:scale(2.2)}
+.blueprint.on .stamp{animation:stamp .5s .3s var(--ease-back) forwards}
+@keyframes stamp{to{opacity:.9;transform:scale(1)}}
+
+/* ---------- sala de cinema ---------- */
+.rooms{display:grid;gap:1rem}
+.rooms.two{grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))}
+.room{position:relative;container-type:inline-size;padding:1rem 1rem 1.1rem;border-radius:var(--radius);background:linear-gradient(180deg,#16121f,#0d0b13);border:1px solid var(--line);overflow:hidden;transition:box-shadow .5s,border-color .5s}
+.room.ghost{opacity:.35;filter:grayscale(1)}
+.room.ghost .seats{visibility:hidden}
+.room.born{animation:born .9s var(--ease-back) both}
+@keyframes born{from{opacity:0;transform:translateY(30px) scale(.9)}}
+.room.glow{border-color:#f5c45188;box-shadow:0 0 0 4px #f5c4511a,0 18px 50px #f5c45122}
+.room.deny{animation:shake .5s;border-color:var(--err)}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.room-head{display:flex;justify-content:space-between;align-items:baseline;gap:.5rem;margin-bottom:.5rem}
+.room-head b{font-family:var(--f-mono);font-size:.82rem;color:var(--gold2)}
+.room-head span{font-size:.78rem;color:var(--mute)}
+.screen{height:22px;margin:0 8% .9rem;border-top:4px solid #e9e4ff;border-radius:50% 50% 0 0/100% 100% 0 0;
+  box-shadow:0 -6px 24px #c8d4ff80;position:relative}
+.screen::after{content:"TELA";position:absolute;left:50%;top:2px;translate:-50% 0;font-size:.6rem;letter-spacing:.4em;color:#8e8aa8}
+.seats{display:grid;gap:clamp(3px,1.1cqi,7px);justify-content:center}
+.row{display:flex;align-items:center;gap:clamp(3px,1.1cqi,7px)}
+.row .rl{width:1.2em;font-family:var(--f-mono);font-size:clamp(.55rem,2.6cqi,.72rem);color:var(--mute);text-align:center}
+.row .aisle{width:clamp(8px,3cqi,20px)}
+.seat{--s:clamp(11px,5.6cqi,30px);position:relative;width:var(--s);height:calc(var(--s)*.9);border-radius:calc(var(--s)*.28) calc(var(--s)*.28) calc(var(--s)*.12) calc(var(--s)*.12);
+  background:linear-gradient(var(--seat-top),var(--seat));box-shadow:inset 0 -3px 0 #0005;transition:background .3s,transform .3s}
+.room.imax .seat{--s:clamp(10px,4.7cqi,26px)}
+.seat::before{content:"";position:absolute;left:12%;right:12%;bottom:-3px;height:4px;border-radius:2px;background:#0007}
+.seat.sold{background:linear-gradient(var(--sold-top),var(--sold));box-shadow:0 0 10px #d7263d66,inset 0 -3px 0 #0004}
+.seat.now{animation:seatPop .6s var(--ease-back) both}
+@keyframes seatPop{0%{transform:scale(.4) translateY(-10px);background:var(--gold)}60%{transform:scale(1.25);background:var(--gold2)}}
+.legend{display:flex;gap:1rem;justify-content:center;margin-top:.8rem;font-size:.75rem;color:var(--mute)}
+.legend i{display:inline-block;width:12px;height:11px;border-radius:3px 3px 2px 2px;margin-right:.35rem;vertical-align:-1px;background:var(--seat-top)}
+.legend i.s{background:var(--sold-top)}
+.stats{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.7rem;justify-content:center}
+.stat{font-family:var(--f-mono);font-size:.74rem;padding:.25rem .5rem;border-radius:8px;background:#ffffff0a;border:1px solid #ffffff14;color:var(--ink2);transition:all .4s}
+.stat b{color:var(--ink)}
+.stat.hot{background:#f5c45126;border-color:var(--gold);color:var(--gold2);transform:scale(1.08)}
+
+/* objeto como cartão de atributos */
+.objcard{margin-top:1rem;border-radius:var(--radius);background:#0f0d16;border:1px solid var(--line);overflow:hidden}
+.objcard .oh{display:flex;justify-content:space-between;padding:.65rem 1rem;background:#1a1626;font-family:var(--f-mono);font-size:.8rem;color:var(--ink2)}
+.objcard .oh b{color:var(--gold2)}
+.attrs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.attr{padding:.65rem 1rem;border-top:1px solid #ffffff0d;font-family:var(--f-mono);font-size:.82rem;transition:background .4s}
+.attr i{display:block;font-style:normal;color:var(--mute);font-size:.72rem}
+.attr.hot{background:#f5c4511f;box-shadow:inset 3px 0 0 var(--gold)}
+
+/* terminal no palco */
+.term{margin-top:1rem;border-radius:14px;background:#0b0a10;border:1px solid var(--line);font-family:var(--f-mono);font-size:.84rem;overflow:hidden}
+.term .th{display:flex;gap:6px;align-items:center;padding:.5rem .8rem;background:#15121f;color:var(--mute);font-size:.72rem}
+.term .th i{width:9px;height:9px;border-radius:50%;background:#ffffff26}
+.term pre{padding:.8rem 1rem;white-space:pre-wrap;color:#d7f5e9;min-height:2.6em}
+.term pre .e{color:var(--err)}
+.predict{margin-top:1rem;padding:1rem;border-radius:var(--radius);background:#7aa2ff12;border:1px solid #7aa2ff44}
+.predict p{font-weight:600}
+.predict .opts{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.7rem}
+
+/* fila de fãs */
+.queue{display:flex;flex-wrap:wrap;gap:3px;padding:.8rem;border-radius:14px;background:#0f0d16;border:1px solid var(--line);margin-bottom:1rem;align-items:center}
+.queue .ql{width:100%;display:flex;justify-content:space-between;font-size:.8rem;color:var(--ink2);margin-bottom:.4rem}
+.queue .ql b{color:var(--gold2);font-family:var(--f-mono)}
+.fan{width:clamp(11px,2.2vw,16px);height:clamp(14px,2.8vw,20px);color:#b7a9e8;animation:bob 1.2s ease-in-out infinite alternate;animation-delay:calc(var(--i) * -70ms)}
+.fan.in{animation:walk .7s var(--ease-out) forwards;animation-delay:calc(var(--i) * 28ms)}
+@keyframes bob{to{transform:translateY(-3px)}}
+@keyframes walk{to{transform:translate(30px,-12px) scale(.3);opacity:0}}
+
+/* fechamento */
+.anchor{display:grid;gap:.6rem}
+.anchor div{display:grid;grid-template-columns:auto 1fr;gap:1rem;align-items:center;padding:1rem 1.2rem;border-radius:16px;background:#15121f;border:1px solid var(--line);opacity:0;transform:translateY(14px)}
+.step.active .anchor div{animation:rise .6s var(--ease-out) forwards}
+.step.active .anchor div:nth-child(1){animation-delay:.2s}.step.active .anchor div:nth-child(2){animation-delay:.5s}
+.step.active .anchor div:nth-child(3){animation-delay:.8s}.step.active .anchor div:nth-child(4){animation-delay:1.1s}
+.anchor b{font-family:var(--f-display);font-size:clamp(1.6rem,3vw,2.3rem);color:var(--gold);letter-spacing:.03em;min-width:5.2ch;line-height:1}
+.anchor span{font-size:1.05em}
+.final-stats{display:flex;gap:.8rem;flex-wrap:wrap;margin-top:1rem}
+.final-stats div{flex:1;min-width:120px;padding:.8rem 1rem;border-radius:14px;background:#f5c45114;border:1px solid #f5c45133}
+.final-stats b{display:block;font-family:var(--f-display);font-size:2.2rem;color:var(--gold2);line-height:1}
+.final-stats span{font-size:.8rem;color:var(--ink2)}
+.next{margin-top:1rem;padding:1rem 1.1rem;border-radius:var(--radius);border:1px dashed #b38cff66;background:#b38cff10}
+.next code{font-family:var(--f-mono);color:#d9c6ff;font-size:.9em}
+
+/* ---------- navegação inferior ---------- */
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:25;display:flex;justify-content:center;gap:.6rem;align-items:center;padding:.7rem 16px calc(.7rem + env(safe-area-inset-bottom));
+  background:linear-gradient(transparent,var(--bg) 40%)}
+.nav .pos{font-family:var(--f-mono);font-size:.8rem;color:var(--mute);min-width:5.5em;text-align:center}
+.nav .btn{padding:.75rem 1.1rem}
+.nav .btn[disabled]{opacity:.4;cursor:not-allowed;transform:none}
+.gate{position:absolute;bottom:calc(100% - 4px);left:50%;translate:-50% 0;font-size:.78rem;color:var(--gold2);white-space:nowrap;opacity:0;transition:opacity .3s}
+.nav.locked .gate{opacity:1}
+
+/* ---------- laboratório estilo Colab ---------- */
+dialog.lab{margin:auto;width:min(860px,calc(100vw - 24px));max-height:calc(100dvh - 24px);border:0;border-radius:20px;padding:0;background:#16141d;color:var(--ink);
+  box-shadow:0 40px 120px #000c,0 0 0 1px #ffffff1a;overflow:hidden;display:none;flex-direction:column}
+dialog.lab[open]{display:flex;animation:labIn .45s var(--ease-out)}
+dialog.lab::backdrop{background:#05040acc;backdrop-filter:blur(6px)}
+@keyframes labIn{from{opacity:0;transform:translateY(24px) scale(.97)}}
+.lab-top{display:flex;align-items:center;gap:.8rem;padding:.75rem 1rem;background:#1e1b27;border-bottom:1px solid #ffffff12}
+.lab-top .logo{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:linear-gradient(135deg,var(--gold),#ff9f43);color:#1d1404}
+.lab-top .logo svg{width:18px;height:18px}
+.lab-top .fn{font-family:var(--f-mono);font-size:.9rem}
+.lab-top .fn small{display:block;font-family:var(--f-body);font-size:.72rem;color:var(--mute)}
+.lab-top .x{margin-left:auto;width:38px;height:38px;border-radius:10px;display:grid;place-items:center;color:var(--ink2)}
+.lab-top .x:hover{background:#ffffff12}
+.lab-body{overflow:auto;padding:1rem;display:grid;gap:.8rem}
+.mission{display:flex;gap:.7rem;align-items:flex-start;padding:.8rem 1rem;border-radius:12px;background:#f5c45112;border:1px solid #f5c45133;font-size:.95rem}
+.mission svg{width:20px;height:20px;flex:none;color:var(--gold);margin-top:.15rem}
+.cell{display:grid;grid-template-columns:44px 1fr;border-radius:12px;background:#0f0e14;border:1px solid #ffffff14;overflow:hidden;transition:border-color .3s,box-shadow .3s}
+.cell.active{border-color:#f5c45166;box-shadow:0 0 0 3px #f5c4511a}
+.cell.ok{border-color:#46d68c88;box-shadow:0 0 0 3px #46d68c1a}
+.cell.bad{border-color:#ff6b6b88;box-shadow:0 0 0 3px #ff6b6b1a}
+.gutter{display:flex;justify-content:center;padding-top:.6rem;background:#15131c}
+.run{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#ffffff14;color:var(--ink);transition:all .2s}
+.run svg{width:14px;height:14px;margin-left:2px}
+.run:hover{background:var(--gold);color:#1d1404}
+.cell.active .run{background:var(--gold);color:#1d1404;box-shadow:0 0 0 0 #f5c45199;animation:runPulse 2s infinite}
+@keyframes runPulse{70%{box-shadow:0 0 0 10px #f5c45100}}
+.run.busy{animation:none;background:conic-gradient(var(--gold) var(--ang),#ffffff1a var(--ang));animation:sweep .7s linear infinite}
+.exec{font-family:var(--f-mono);font-size:.7rem;color:var(--mute);text-align:center;padding-top:.65rem}
+.code{font-family:var(--f-mono);font-size:clamp(.78rem,1.6vw,.95rem);line-height:1.7;padding:.5rem .3rem .6rem 0;overflow-x:auto;counter-reset:ln}
+.ln{display:block;white-space:pre;padding-right:1rem;position:relative}
+.ln::before{counter-increment:ln;content:counter(ln);display:inline-block;width:2.2em;margin-right:.6em;text-align:right;color:#4b4560;user-select:none}
+.ln.gapline{background:#f5c45110}
+.ln.errline{background:#ff6b6b1f}
+.collapsed{font-family:var(--f-mono);font-size:.85rem;color:var(--mute);padding:.7rem 0}
+.collapsed b{color:#c8a7ff;font-weight:600}
+.k{color:#ff7ab6}.s{color:#ffd479}.n{color:#b38cff}.c{color:#6f6a84;font-style:italic}.f{color:#4fe3c1}.sf{color:#7aa2ff}
+.gap{font:inherit;color:var(--gold2);background:#f5c4511f;border:0;border-bottom:2px solid var(--gold);border-radius:6px 6px 0 0;padding:0 .35em;min-width:7ch;outline:none;field-sizing:content;caret-color:var(--gold)}
+.gap:focus{background:#f5c45133}
+.gap::placeholder{color:#f5c45180}
+.cell.bad .gap{border-bottom-color:var(--err);animation:shake .4s}
+.cell.ok .gap{border-bottom-color:var(--ok);color:#9ff0c4;background:#46d68c1a}
+.out{grid-column:2;border-top:1px solid #ffffff0f;padding:.6rem .8rem .7rem 0;font-family:var(--f-mono);font-size:.85rem;white-space:pre-wrap;color:#e7e3f0;display:none}
+.out.show{display:block;animation:rise .35s var(--ease-out)}
+.out .e{color:var(--err)}
+.out .muted{color:var(--mute);font-style:italic}
+.out-gutter{display:none;grid-column:1;border-top:1px solid #ffffff0f;background:#15131c}
+.cell.has-out .out-gutter{display:block}
+.fb{display:none;gap:.8rem;align-items:flex-start;padding:.9rem 1rem;border-radius:12px;font-size:.95rem;animation:rise .4s var(--ease-out)}
+.fb.show{display:flex}
+.fb svg{width:22px;height:22px;flex:none;margin-top:.1rem}
+.fb.ok{background:#46d68c17;border:1px solid #46d68c55}
+.fb.ok svg{color:var(--ok)}
+.fb.err{background:#ff6b6b14;border:1px solid #ff6b6b4d}
+.fb.err svg{color:var(--err)}
+.fb.nudge{background:#7aa2ff14;border:1px solid #7aa2ff4d}
+.fb.nudge svg{color:var(--blue)}
+.fb.hint{background:#b38cff14;border:1px solid #b38cff4d}
+.fb.hint svg{color:var(--violet)}
+.fb strong{display:block;margin-bottom:.15rem}
+.fb code{font-family:var(--f-mono);font-size:.9em;background:#ffffff12;padding:.05em .35em;border-radius:5px}
+.lab-actions{display:flex;flex-wrap:wrap;gap:.5rem;padding:.8rem 1rem;border-top:1px solid #ffffff12;background:#1a1822}
+.lab-actions .btn{padding:.65rem 1rem;font-size:.9rem}
+.lab-actions .sp{flex:1}
+.teacher-only{display:none !important}
+body.teacher .teacher-only{display:inline-flex !important}
+.xpfloat{position:fixed;z-index:120;font-family:var(--f-display);font-size:2.6rem;color:var(--gold2);text-shadow:0 0 20px #f5c451;pointer-events:none;animation:xpUp 1.4s var(--ease-out) forwards}
+@keyframes xpUp{from{opacity:0;transform:translateY(20px) scale(.6)}20%{opacity:1;transform:scale(1.1)}to{opacity:0;transform:translateY(-80px)}}
+
+/* ---------- toast de insígnia ---------- */
+.toast{position:fixed;z-index:110;left:50%;top:84px;translate:-50% -20px;display:flex;gap:.8rem;align-items:center;padding:.7rem 1.1rem .7rem .7rem;border-radius:99px;background:#1c1829f2;border:1px solid var(--gold);box-shadow:0 20px 50px #000a,0 0 30px #f5c45140;opacity:0;pointer-events:none;transition:all .5s var(--ease-back)}
+.toast.show{opacity:1;translate:-50% 0}
+.toast .badge{width:40px;height:40px}
+.toast .badge svg{width:20px;height:20px}
+.toast small{display:block;font-size:.72rem;color:var(--gold);letter-spacing:.12em;text-transform:uppercase}
+
+/* ---------- painel do professor ---------- */
+.teacher-panel{position:fixed;z-index:40;right:16px;bottom:84px;width:250px;padding:.9rem;border-radius:16px;background:#121019f2;border:1px solid #7aa2ff66;box-shadow:0 20px 50px #000a;font-size:.82rem;display:none;backdrop-filter:blur(10px)}
+body.teacher .teacher-panel{display:block;animation:rise .4s var(--ease-out)}
+.teacher-panel h4{display:flex;justify-content:space-between;font-family:var(--f-mono);font-size:.72rem;letter-spacing:.14em;color:var(--blue);text-transform:uppercase;margin-bottom:.5rem}
+.clock{font-family:var(--f-mono);font-size:2.2rem;font-weight:700;line-height:1;margin:.2rem 0}
+.clock.late{color:var(--err)}.clock.warn{color:var(--gold)}
+.plan{color:var(--ink2);margin-bottom:.6rem}
+.tp-row{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.4rem}
+.tp-row button{flex:1;padding:.45rem .5rem;border-radius:9px;background:#ffffff12;border:1px solid #ffffff1a;font-size:.75rem;white-space:nowrap}
+.tp-row button:hover{background:#7aa2ff33}
+.keys{margin-top:.6rem;color:var(--mute);font-size:.7rem;line-height:1.6}
+.keys kbd{font-family:var(--f-mono);padding:0 .3em;border-radius:4px;background:#ffffff14;color:var(--ink2)}
+canvas#fx{position:fixed;inset:0;z-index:115;pointer-events:none}
+
+/* ---------- responsivo ---------- */
+@media (max-width:900px){
+  .step{grid-template-columns:1fr;align-items:start;min-height:0}
+  .top{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"b h" "j j";row-gap:.55rem}
+  .brand{grid-area:b}.hud{grid-area:h;justify-self:end}.journey{grid-area:j}
+  .lead{max-width:none}
+}
+@media (max-width:560px){
+  .brand small{display:none}.brand{font-size:1.1rem;white-space:nowrap;gap:.45rem;min-width:0}.brand > div{overflow:hidden;text-overflow:ellipsis}.brand svg{width:28px;height:28px}
+  .hud{gap:.45rem}.badges{gap:3px}
+  .badges .badge{width:22px;height:22px}.badges .badge svg{width:12px;height:12px}
+  .code{font-size:.76rem}
+  .xp{font-size:.8rem;padding:.3rem .55rem}
+  .route{grid-template-columns:repeat(2,1fr)}
+  dialog.lab{width:100vw;max-width:100vw;max-height:100dvh;height:100dvh;border-radius:0}
+  .cell{grid-template-columns:36px 1fr}
+  .lab-actions .btn{flex:1 1 auto;justify-content:center}
+  .teacher-panel{right:8px;left:auto;width:200px;top:118px;bottom:auto;padding:.7rem}
+  .teacher-panel .keys,.teacher-panel .plan{display:none}
+  .clock{font-size:1.6rem}
+  .nav .btn span{display:none}
+}
+@media (max-width:420px){.brand > div{display:none}}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+  .grain,.atmos .dust{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ícones reutilizáveis -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-mold" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 4h16v16H4zM4 9h16M9 9v11"/></symbol>
+    <symbol id="i-obj" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 8h18v11H3zM3 8l3-4h12l3 4M8 13h8"/></symbol>
+    <symbol id="i-attr" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h10M4 18h7M17 15l3 3-3 3"/></symbol>
+    <symbol id="i-meth" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path fill="currentColor" d="m12 2 3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.8 5.7 21.4l1.5-7.1L1.8 9.4 9 8.6z"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M7 4v16l13-8z"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="m8 6-6 6 6 6M16 6l6 6-6 6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 8v5M12 16.5v.5"/><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="i-bulb" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M6 11h12v10H6zM8.5 11V7.5a3.5 3.5 0 0 1 7 0V11"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M15 5l-7 7 7 7"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-redo" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 12a8 8 0 1 0 2.4-5.7L4 8.6M4 4v4.6h4.6"/></symbol>
+    <symbol id="i-wifi" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M2 9a15 15 0 0 1 20 0M5.5 12.5a10 10 0 0 1 13 0M9 16a5 5 0 0 1 6 0M12 19.5v.5"/></symbol>
+    <symbol id="i-fan" viewBox="0 0 16 20"><circle cx="8" cy="4.5" r="3.6" fill="currentColor"/><path fill="currentColor" d="M1.5 20v-5.5A6.5 6.5 0 0 1 8 9a6.5 6.5 0 0 1 6.5 5.5V20z"/></symbol>
+    <symbol id="i-ticket" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4z"/><path stroke="currentColor" stroke-width="2" stroke-dasharray="2 2" d="M14 7v10"/></symbol>
+  </defs>
+</svg>
+
+<div class="atmos" aria-hidden="true"><div class="beam"></div><div class="dust"></div><div class="vignette"></div></div>
+<div class="grain" aria-hidden="true"></div>
+
+<!-- preload -->
+<div class="preload" id="preload" role="status" aria-live="polite">
+  <button class="skip" id="skip" type="button">Pular abertura</button>
+  <div class="leader" aria-hidden="true"><div class="cross"></div><div class="num" id="leaderNum">3</div></div>
+  <div class="cap">Preparando a sessão<div class="bar"><i id="loadBar"></i></div></div>
+</div>
+<div class="curtain l" aria-hidden="true"></div><div class="curtain r" aria-hidden="true"></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<header class="top">
+  <div class="brand">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="2" y="2" width="36" height="36" rx="10" fill="#1c1829" stroke="#f5c45166"/><path d="M10 15h20v13H10z" fill="#f5c451"/><circle cx="10" cy="21.5" r="3" fill="#1c1829"/><circle cx="30" cy="21.5" r="3" fill="#1c1829"/><path d="M20 15v13" stroke="#1c1829" stroke-dasharray="2 2"/></svg>
+    <div>Missão Pré-venda<small>POO em Python · Prof. Leônidas Leandro</small></div>
+  </div>
+  <nav class="journey" id="journey" aria-label="Etapas da aula"></nav>
+  <div class="hud">
+    <div class="badges" id="badges" aria-label="Insígnias"></div>
+    <div class="xp" id="xp" aria-live="polite"><svg width="14" height="14"><use href="#i-star"/></svg><span id="xpVal">0</span> XP</div>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- 0 ABERTURA -->
+  <section class="step" data-id="abertura" aria-labelledby="t0">
+    <div class="copy">
+      <span class="kicker">Sessão de hoje</span>
+      <h1 id="t0">Missão:<br>salvar a pré-venda</h1>
+      <p class="lead">A pré-venda de <b>Vingadores: Doutor Destino</b> derrubou sites de ingresso pelo Brasil. O cinema precisa de um sistema que nunca venda um assento que não existe. Hoje, nós vamos construir a peça central desse sistema em <b>Python</b>.</p>
+      <div class="cta-row">
+        <button class="btn btn-primary pulse" data-go="next" type="button">Começar a missão <svg><use href="#i-right"/></svg></button>
+      </div>
+      <p class="note"><svg><use href="#i-wifi"/></svg>Não precisa instalar nada nem fazer login. Funciona no computador, tablet e celular.</p>
+    </div>
+    <div class="stage">
+      <div class="marquee">
+        <div class="ticket">
+          <div class="lbl">Pergunta da sessão</div>
+          <div class="q">Como representar cada sessão de cinema em Python sem repetir código?</div>
+          <hr>
+          <div class="lbl">Ao final você vai saber explicar</div>
+          <div style="font-weight:600;margin-top:.2rem">classe, objeto, atributo e método</div>
+        </div>
+        <div class="route" aria-label="Mapa da jornada">
+          <div><b>1</b>Classe<br>o molde</div>
+          <div><b>2</b>Objeto<br>a sessão</div>
+          <div><b>3</b>Atributo<br>o que guarda</div>
+          <div><b>4</b>Método<br>o que faz</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 1 PROBLEMA -->
+  <section class="step" data-id="problema" aria-labelledby="t1">
+    <div class="copy">
+      <span class="kicker">O problema</span>
+      <h2 id="t1">Variáveis soltas<span class="tag">Duas sessões ainda dá para controlar. E a semana inteira?</span></h2>
+      <p class="lead">Sem orientação a objetos, cada informação vira uma variável separada. Nada garante que a sala, o horário e os ingressos vendidos de uma sessão andem juntos.</p>
+      <div class="concept"><div class="ic"><svg><use href="#i-alert"/></svg></div><div><strong>O problema não é guardar dados.</strong><span>É organizar cada sessão como uma unidade, com o que ela guarda e o que ela faz.</span></div></div>
+      <div class="cta-row">
+        <button class="btn btn-primary" id="explode" type="button">Simular as 30 sessões da semana</button>
+      </div>
+    </div>
+    <div class="stage">
+      <div class="chaos" id="chaos" aria-label="Variáveis soltas espalhadas">
+        <div class="counter"><b id="varCount">10</b><span>variáveis soltas<br>para <span id="sesCount">2</span> sessões</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 CLASSE -->
+  <section class="step" data-id="classe" data-lab="classe" aria-labelledby="t2">
+    <div class="copy">
+      <span class="kicker">Conceito 1 de 4</span>
+      <h2 id="t2">Classe<span class="tag">o molde de toda sessão</span></h2>
+      <p class="lead">A classe <b>Sessao</b> define como toda sessão será organizada: o que ela guarda e o que ela sabe fazer. Atenção: a classe ainda não é uma sessão. É o molde.</p>
+      <div class="concept"><div class="ic"><svg><use href="#i-mold"/></svg></div><div><strong>Abstração na prática</strong><span>Não guardamos a cor da poltrona nem o cheiro da pipoca. Escolhemos só o que importa para vender ingresso.</span></div></div>
+      <div class="cta-row">
+        <button class="btn btn-primary pulse" data-open-lab type="button"><svg><use href="#i-code"/></svg> Abrir laboratório</button>
+      </div>
+    </div>
+    <div class="stage">
+      <div class="blueprint" id="bp">
+        <div class="stamp">MOLDE</div>
+        <div class="head"><span>class</span><span>planta da sessão</span></div>
+        <div class="name">Sessao</div>
+        <div class="fields">
+          <div class="field"><i>atributo</i>filme</div><div class="field"><i>atributo</i>sala</div>
+          <div class="field"><i>atributo</i>horario</div><div class="field"><i>atributo</i>capacidade</div>
+          <div class="field"><i>atributo</i>vendidos = 0</div>
+        </div>
+        <div class="methods"><span class="meth">vender(quantidade)</span><span class="meth">disponiveis()</span></div>
+        <div class="lock"><span><svg><use href="#i-lock"/></svg> Complete o laboratório para desbloquear o molde</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 OBJETO -->
+  <section class="step" data-id="objeto" data-lab="objeto" aria-labelledby="t3">
+    <div class="copy">
+      <span class="kicker">Conceito 2 de 4</span>
+      <h2 id="t3">Objeto<span class="tag">a sessão de verdade, criada a partir do molde</span></h2>
+      <p class="lead">Do mesmo molde nascem sessões diferentes. A <b>Sala 3 às 19h</b> tem 40 lugares. A <b>IMAX às 22h</b> tem 60. Mesma classe, objetos diferentes, cada um com os seus valores.</p>
+      <div class="concept"><div class="ic"><svg><use href="#i-obj"/></svg></div><div><strong>Cada objeto tem a sua memória</strong><span>Vender na Sala 3 não mexe na IMAX. Uma sessão nova é uma linha nova, não um código novo.</span></div></div>
+      <div class="cta-row">
+        <button class="btn btn-primary pulse" data-open-lab type="button"><svg><use href="#i-code"/></svg> Abrir laboratório</button>
+      </div>
+    </div>
+    <div class="stage">
+      <div class="rooms two" id="roomsObj"></div>
+    </div>
+  </section>
+
+  <!-- 4 ATRIBUTO -->
+  <section class="step" data-id="atributo" data-lab="atributo" aria-labelledby="t4">
+    <div class="copy">
+      <span class="kicker">Conceito 3 de 4</span>
+      <h2 id="t4">Atributo<span class="tag">o que o objeto guarda</span></h2>
+      <p class="lead">Filme, sala, horário, capacidade e vendidos são atributos. Para ler um atributo usamos o ponto: <b>objeto.atributo</b>. Sem parênteses, porque atributo é informação, não é ação.</p>
+      <div class="concept"><div class="ic"><svg><use href="#i-attr"/></svg></div><div><strong>Atributo responde: o que este objeto tem agora?</strong><span>Quantos lugares a Sala 3 tem? Basta consultar.</span></div></div>
+      <div class="cta-row">
+        <button class="btn btn-primary pulse" data-open-lab type="button"><svg><use href="#i-code"/></svg> Abrir laboratório</button>
+      </div>
+    </div>
+    <div class="stage">
+      <div class="rooms" id="roomsAttr"></div>
+      <div class="objcard" id="objAttr"></div>
+    </div>
+  </section>
+
+  <!-- 5 MÉTODO -->
+  <section class="step" data-id="metodo" data-lab="metodo" aria-labelledby="t5">
+    <div class="copy">
+      <span class="kicker">Conceito 4 de 4</span>
+      <h2 id="t5">Método<span class="tag">o que o objeto sabe fazer</span></h2>
+      <p class="lead">Vender ingressos é uma ação. Método se chama com parênteses, porque é uma ordem para executar: <b>sessao_19h.vender(2)</b>.</p>
+      <div class="concept"><div class="ic"><svg><use href="#i-meth"/></svg></div><div><strong>A regra mora dentro do método</strong><span>É o próprio objeto que muda os seus atributos e não deixa vender assento que não existe.</span></div></div>
+      <div class="cta-row">
+        <button class="btn btn-primary pulse" data-open-lab type="button"><svg><use href="#i-code"/></svg> Abrir laboratório</button>
+      </div>
+    </div>
+    <div class="stage">
+      <div class="rooms" id="roomsMeth"></div>
+      <div id="ruleZone"></div>
+    </div>
+  </section>
+
+  <!-- 6 SÍNTESE -->
+  <section class="step" data-id="sintese" data-lab="sintese" aria-labelledby="t6">
+    <div class="copy">
+      <span class="kicker">Desafio final</span>
+      <h2 id="t6">A fila chegou<span class="tag">40 fãs querem assistir juntos na mesma sessão</span></h2>
+      <p class="lead">Use tudo o que você aprendeu: consulte os objetos, decida qual sessão consegue atender o grupo e chame o método certo.</p>
+      <div class="concept"><div class="ic"><svg><use href="#i-target"/></svg></div><div><strong>Objeto, atributo e método juntos</strong><span>Quem tem lugar? Quem executa a venda? O que muda depois?</span></div></div>
+      <div class="cta-row">
+        <button class="btn btn-primary pulse" data-open-lab type="button"><svg><use href="#i-code"/></svg> Abrir o desafio</button>
+      </div>
+    </div>
+    <div class="stage">
+      <div class="queue" id="queue"><div class="ql"><span>Fila do grupo</span><b id="qCount">40 fãs</b></div></div>
+      <div class="rooms two" id="roomsSyn"></div>
+    </div>
+  </section>
+
+  <!-- 7 FECHAMENTO -->
+  <section class="step" data-id="fechamento" aria-labelledby="t7">
+    <div class="copy">
+      <span class="kicker">Missão cumprida</span>
+      <h2 id="t7">Fim da sessão<span class="tag">o que fica com você</span></h2>
+      <div class="final-stats" id="finalStats"></div>
+      <div class="next"><strong>Próxima aula: herança.</strong><br>Uma <code>SessaoVIP</code> e uma <code>Sessao3D</code> reaproveitando este mesmo molde. E o raciocínio vale para qualquer sistema real: <code>Matricula</code>, <code>Pedido</code>, <code>ContaBancaria</code>.</div>
+    </div>
+    <div class="stage">
+      <div class="anchor" aria-label="Frase âncora">
+        <div><b>Classe</b><span>é o molde.</span></div>
+        <div><b>Objeto</b><span>é a sessão criada.</span></div>
+        <div><b>Atributo</b><span>é o que ela guarda.</span></div>
+        <div><b>Método</b><span>é o que ela faz.</span></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="nav" id="nav">
+  <span class="gate">Conclua o laboratório para seguir</span>
+  <button class="btn btn-ghost" id="prev" type="button" aria-label="Etapa anterior"><svg><use href="#i-left"/></svg><span>Voltar</span></button>
+  <span class="pos" id="pos">1 / 8</span>
+  <button class="btn btn-primary" id="next" type="button" aria-label="Próxima etapa"><span>Avançar</span><svg><use href="#i-right"/></svg></button>
+</div>
+
+<!-- laboratório -->
+<dialog class="lab" id="lab" aria-labelledby="labTitle">
+  <div class="lab-top">
+    <div class="logo"><svg><use href="#i-code"/></svg></div>
+    <div class="fn"><span id="labTitle">sessao.ipynb</span><small id="labSub">Laboratório</small></div>
+    <button class="x" id="labClose" type="button" aria-label="Fechar laboratório"><svg width="20" height="20"><use href="#i-x"/></svg></button>
+  </div>
+  <div class="lab-body" id="labBody"></div>
+  <div class="lab-actions">
+    <button class="btn btn-primary" id="labRun" type="button"><svg><use href="#i-play"/></svg> Executar</button>
+    <button class="btn btn-ghost" id="labHint" type="button"><svg><use href="#i-bulb"/></svg> Pedir dica</button>
+    <button class="btn btn-ghost" id="labReset" type="button"><svg><use href="#i-redo"/></svg> Reiniciar</button>
+    <button class="btn btn-ghost" id="labSolution" type="button" hidden>Ver solução comentada</button>
+    <button class="btn btn-ghost teacher-only" id="labReveal" type="button">Revelar resposta</button>
+    <span class="sp"></span>
+    <button class="btn btn-done" id="labContinue" type="button" hidden>Continuar <svg><use href="#i-right"/></svg></button>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<aside class="teacher-panel" id="teacher" aria-label="Painel do professor">
+  <h4><span>Modo professor</span><span id="tpStep">1/8</span></h4>
+  <div class="clock" id="clock">00:00</div>
+  <div class="plan" id="plan">Previsto: 0:00 a 1:00</div>
+  <div class="tp-row"><button id="tStart" type="button">Iniciar</button><button id="tPause" type="button">Pausar</button><button id="tZero" type="button">Zerar</button></div>
+  <div class="tp-row"><button id="tSkip" type="button">Pular etapa</button><button id="tRestart" type="button">Reiniciar jornada</button></div>
+  <div class="keys"><kbd>←</kbd> <kbd>→</kbd> etapas · <kbd>F</kbd> tela cheia · <kbd>L</kbd> abre o laboratório · <kbd>Alt</kbd>+<kbd>R</kbd> preenche a resposta · <kbd>P</kbd> esconde este painel</div>
+</aside>
+
+<script>
+(() => {
+'use strict';
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+/* =========================================================
+   O "Python" da aula: espelho em JavaScript da classe Sessao.
+   Os textos de saída são exatamente os que o Python imprime.
+   ========================================================= */
+class Sessao {
+  constructor(filme, sala, horario, capacidade, rows, perRow, aisles){
+    this.filme = filme; this.sala = sala; this.horario = horario;
+    this.capacidade = capacidade; this.vendidos = 0;
+    this.rows = rows; this.perRow = perRow; this.aisles = aisles; this.sold = new Set(); this.fresh = [];
+    this.order = seatOrder(rows, perRow);
+  }
+  disponiveis(){ return this.capacidade - this.vendidos; }
+  vender(q){
+    if (this.vendidos + q <= this.capacidade){
+      this.fresh = this.order.filter(s => !this.sold.has(s)).slice(0, q);
+      this.fresh.forEach(s => this.sold.add(s));
+      this.vendidos = this.vendidos + q;
+      return `${q} ingressos vendidos. Restam ${this.disponiveis()}.`;
+    }
+    this.fresh = [];
+    return `Venda recusada: só restam ${this.disponiveis()} assentos.`;
+  }
+}
+function seatOrder(rows, per){
+  const mid = (rows - 1) / 2 + .6, c = (per - 1) / 2, list = [];
+  for (let r = 0; r < rows; r++) for (let s = 0; s < per; s++) list.push({k:`${r}-${s}`, d:Math.abs(r - mid) * 1.4 + Math.abs(s - c)});
+  return list.sort((a,b) => a.d - b.d).map(x => x.k);
+}
+const FILME = 'Vingadores: Doutor Destino';
+const S = { objs:{}, step:0, xp:0, badges:{}, done:{}, attempts:{}, hint:{}, ruleTested:false, teacher:false };
+function freshObjects(){
+  S.objs.sessao_19h = new Sessao(FILME, 'Sala 3', '19h', 40, 5, 8, [2,6]);
+  S.objs.sessao_imax = new Sessao(FILME, 'IMAX', '22h', 60, 6, 10, [3,7]);
+}
+freshObjects();
+
+/* ---------- etapas e tempos (em segundos) ---------- */
+const STEPS = [
+  {id:'abertura',  name:'A missão',  t:[0,60]},
+  {id:'problema',  name:'O problema',t:[60,150]},
+  {id:'classe',    name:'Classe',    t:[150,270], lab:'classe'},
+  {id:'objeto',    name:'Objeto',    t:[270,390], lab:'objeto'},
+  {id:'atributo',  name:'Atributo',  t:[390,510], lab:'atributo'},
+  {id:'metodo',    name:'Método',    t:[510,660], lab:'metodo'},
+  {id:'sintese',   name:'Desafio',   t:[660,780], lab:'sintese'},
+  {id:'fechamento',name:'Fechamento',t:[780,840]}
+];
+const BADGES = [
+  {id:'classe', name:'Molde', icon:'i-mold'}, {id:'objeto', name:'Objeto', icon:'i-obj'},
+  {id:'atributo', name:'Atributo', icon:'i-attr'}, {id:'metodo', name:'Método', icon:'i-meth'},
+  {id:'sintese', name:'Missão', icon:'i-star'}
+];
+const fmt = s => `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+
+/* ---------- realce de sintaxe Python ---------- */
+function hl(src){
+  return esc(src).replace(/(#.*$)|(f?"[^"]*")|\b(class|def|if|else|return|print)\b|\b(self)\b|\b(\d+)\b|\b(__init__|vender|disponiveis)\b/g,
+    (m, c, s, k, sf, n, fn) => c ? `<span class="c">${c}</span>` : s ? `<span class="s">${s}</span>` : k ? `<span class="k">${k}</span>` : sf ? `<span class="sf">${sf}</span>` : n ? `<span class="n">${n}</span>` : `<span class="f">${fn}</span>`);
+}
+const CLASS_SRC = [
+  'class Sessao:',
+  '    def __init__(self, filme, sala, horario, capacidade):',
+  '        self.filme = filme',
+  '        self.sala = sala',
+  '        self.horario = horario',
+  '        self.capacidade = capacidade',
+  '        self.vendidos = 0',
+  '',
+  '    def vender(self, quantidade):',
+  '        if self.vendidos + quantidade <= self.capacidade:',
+  '            self.vendidos = self.vendidos + quantidade',
+  '            print(f"{quantidade} ingressos vendidos. Restam {self.disponiveis()}.")',
+  '        else:',
+  '            print(f"Venda recusada: só restam {self.disponiveis()} assentos.")',
+  '',
+  '    def disponiveis(self):',
+  '        return self.capacidade - self.vendidos'
+];
+const BOUND = 'bound method Sessao.disponiveis of <__main__.Sessao object at 0x7f3a2c1e9d50>';
+const norm = v => v.replace(/[\u201c\u201d]/g,'"').replace(/[\u2018\u2019]/g,"'").replace(/\s+/g,' ').trim();
+const nospace = v => v.replace(/\s+/g,'');
+
+/* ---------- laboratórios ---------- */
+const LABS = {
+  classe: {
+    title:'Laboratório 1 · Classe', file:'sessao.ipynb',
+    mission:'O molde já está quase pronto. Falta a primeira linha, a que diz ao Python que isto é uma classe chamada <b>Sessao</b>.',
+    cells:[{gap:{line:0, pre:'', post:'', ph:'complete aqui', size:14}, src:CLASS_SRC, n:1}],
+    answer:'class Sessao:',
+    check(v){
+      v = norm(v);
+      if (/^class Sessao(\(\))?:$/.test(v)) return {ok:true, out:[{muted:'Célula executada. Nenhuma saída: definir uma classe não cria nenhuma sessão, só o molde.'}],
+        msg:'<strong>Molde criado.</strong>A classe <code>Sessao</code> existe, mas ainda não há nenhuma sessão no cinema. Classe é o molde.'};
+      if (!v) return {kind:'err', msg:'<strong>A lacuna está vazia.</strong>Escreva a primeira linha da classe e clique em Executar.'};
+      if (/^class Sessao(\(\))?$/.test(v)) return {kind:'err', err:'SyntaxError: expected \':\'',
+        msg:'<strong>Quase. Faltaram os dois pontos.</strong>Em Python, a linha da classe termina com <code>:</code>, como quem diz: atenção, a definição começa aqui.'};
+      if (/^Class\b/.test(v)) return {kind:'err', err:'SyntaxError: invalid syntax',
+        msg:'<strong>Python diferencia maiúsculas de minúsculas.</strong>A palavra reservada é <code>class</code>, tudo minúsculo.'};
+      if (/^def\b/.test(v)) return {kind:'err', err:'SyntaxError: invalid syntax',
+        msg:'<strong>def cria uma ação, não um molde.</strong>Para definir o molde, a palavra é <code>class</code>.'};
+      let m = v.match(/^class (\S+?)(\(\))?:?$/);
+      if (m){
+        const nm = m[1];
+        if (/^sess[aã]o$/i.test(nm)) return {kind:'err', msg:`<strong>O Python até aceitaria, mas o nome precisa ser exatamente <code>Sessao</code>.</strong>As próximas células usam <code>Sessao</code>, com S maiúsculo e sem acento. Por convenção, nome de classe começa com maiúscula.`};
+        return {kind:'err', msg:`<strong>O nome do molde é outro.</strong>Você criou <code>${esc(nm)}</code>, mas o cinema vai procurar por <code>Sessao</code>.`};
+      }
+      if (/^Sess[aã]o:?$/i.test(v)) return {kind:'err', err:'SyntaxError: invalid syntax',
+        msg:'<strong>Faltou dizer que é uma classe.</strong>Comece a linha com a palavra <code>class</code>.'};
+      return {kind:'err', err:'SyntaxError: invalid syntax', msg:'<strong>O Python não reconheceu esta linha.</strong>Ela precisa ter a palavra <code>class</code>, o nome do molde e dois pontos.'};
+    },
+    hints:[
+      'A classe é o molde. Toda definição de molde em Python começa com uma palavra reservada de 5 letras.',
+      'Estrutura da linha: <code>class NomeDoMolde:</code> com a palavra class, o nome com inicial maiúscula e dois pontos no final.',
+      'Exemplo parecido: para um molde de aluno, escreveríamos <code>class Aluno:</code>'
+    ],
+    solution:'<code>class Sessao:</code> A palavra <code>class</code> avisa que vamos definir um molde, <code>Sessao</code> é o nome dele e os dois pontos abrem o bloco com os atributos e métodos.',
+    apply(){ $('#bp').classList.add('on'); }
+  },
+
+  objeto: {
+    title:'Laboratório 2 · Objeto', file:'sessao.ipynb',
+    mission:'A sessão IMAX já nasceu do molde. Complete a linha para criar a sessão das 19h na Sala 3, chamando o molde pelo nome.',
+    cells:[
+      {collapsed:'class Sessao: … <span class="c"># molde definido no laboratório 1</span>', n:1},
+      {gap:{line:1, pre:'sessao_19h = ', post:`("${FILME}", "Sala 3", "19h", 40)`, ph:'?', size:8}, n:2,
+       src:[`sessao_imax = Sessao("${FILME}", "IMAX", "22h", 60)`, 'GAP', 'print(sessao_19h.sala, "|", sessao_imax.sala)']}
+    ],
+    answer:'Sessao',
+    check(v){
+      v = nospace(v);
+      if (v === 'Sessao') return {ok:true, out:[{t:'Sala 3 | IMAX'}],
+        msg:'<strong>Duas sessões nasceram do mesmo molde.</strong>Cada objeto tem os seus próprios valores: 40 lugares na Sala 3, 60 na IMAX.'};
+      if (!v) return {kind:'err', msg:'<strong>A lacuna está vazia.</strong>Para criar um objeto, escrevemos o nome do molde antes dos parênteses.'};
+      if (/^Sessao\(.*\)?$/.test(v) || v === 'Sessao(') return {kind:'err', err:"TypeError: Sessao.__init__() missing 4 required positional arguments: 'filme', 'sala', 'horario', and 'capacidade'",
+        msg:'<strong>Os parênteses e os valores já estão depois da lacuna.</strong>Escreva só o nome do molde.'};
+      if (/^classSessao/.test(v)) return {kind:'err', err:'SyntaxError: invalid syntax',
+        msg:'<strong>O molde já foi definido no laboratório 1.</strong>Agora não definimos, nós usamos o molde: basta escrever o nome dele.'};
+      if (v === 'sessao_imax' || v === 'sessao_19h') return {kind:'err', err: v === 'sessao_imax' ? "TypeError: 'Sessao' object is not callable" : "NameError: name 'sessao_19h' is not defined",
+        msg:'<strong>Objetos nascem do molde, não de outro objeto.</strong>Olhe a linha de cima: a <code>sessao_imax</code> nasceu chamando a classe.'};
+      if (/^sess[aã]o$/i.test(v)) return {kind:'err', err:`NameError: name '${v}' is not defined`,
+        msg:'<strong>Quase. O nome do molde é <code>Sessao</code>.</strong>Com S maiúsculo e sem acento, exatamente como foi escrito na classe.'};
+      return {kind:'err', err:`NameError: name '${esc(v)}' is not defined`, msg:'<strong>O Python não conhece esse nome.</strong>O único molde que existe aqui é a classe da sessão.'};
+    },
+    hints:[
+      'Um objeto nasce quando chamamos o molde. Olhe a linha 1: a sessão IMAX nasceu assim.',
+      'Estrutura: <code>variavel = NomeDaClasse(valores)</code>. Os valores já estão escritos depois da lacuna.',
+      'Exemplo parecido: <code>aluno_ana = Aluno("Ana", 17)</code> cria um objeto da classe Aluno.'
+    ],
+    solution:'<code>Sessao</code> Chamar a classe pelo nome, com os valores entre parênteses, cria um objeto. A <code>sessao_19h</code> e a <code>sessao_imax</code> são dois objetos da mesma classe.',
+    apply(){ S.objs.made = true; }
+  },
+
+  atributo: {
+    title:'Laboratório 3 · Atributo', file:'sessao.ipynb',
+    mission:'Um cliente quer saber: quantos lugares tem a sessão das 19h? Complete o código para ler o atributo certo.',
+    cells:[
+      {collapsed:'class Sessao: … · sessao_19h = Sessao(…) · sessao_imax = Sessao(…)', n:2},
+      {gap:{line:1, pre:'print(sessao_19h.', post:')', ph:'?', size:12}, n:3,
+       src:['# Quantos lugares tem a sessão das 19h?', 'GAP']}
+    ],
+    answer:'capacidade',
+    check(v){
+      v = nospace(v).replace(/^sessao_19h\./,'');
+      if (v === 'capacidade') return {ok:true, out:[{t:'40'}],
+        msg:'<strong>40 lugares.</strong>Você consultou uma informação guardada no objeto. Atributo se lê com ponto e sem parênteses.'};
+      if (!v) return {kind:'err', msg:'<strong>A lacuna está vazia.</strong>Escreva o nome do atributo que guarda o total de lugares.'};
+      if (v === 'capacidade()') return {kind:'err', err:"TypeError: 'int' object is not callable",
+        msg:'<strong>Você tratou um atributo como ação.</strong>Atributo guarda informação, então lemos sem parênteses: <code>sessao_19h.capacidade</code>. Parênteses são para métodos.'};
+      if (v === 'vendidos') return {kind:'nudge', out:[{t:'0'}],
+        msg:'<strong>Rodou, e o 0 está certo para vendidos.</strong>Ainda ninguém comprou. Mas a missão pergunta o total de lugares da sala. Qual atributo guarda isso?'};
+      if (v === 'disponiveis()') return {kind:'nudge', out:[{t:'40'}],
+        msg:'<strong>Deu 40, mas por outro caminho.</strong><code>disponiveis()</code> é um método que calcula. A missão pede a informação guardada no objeto.'};
+      if (v === 'disponiveis') return {kind:'err', out:[{t:'<'+BOUND+'>'}],
+        msg:'<strong>Repare que não deu erro, mas também não executou.</strong>Sem parênteses, o Python só mostra onde o método está. E a missão pede um atributo, não um método.'};
+      if (/^[A-Za-z_]\w*$/.test(v)){
+        const hint = v.toLowerCase() === 'capacidade' ? ". Did you mean: 'capacidade'?" : '';
+        return {kind:'err', err:`AttributeError: 'Sessao' object has no attribute '${v}'${hint}`,
+          msg: hint ? '<strong>Python diferencia maiúsculas de minúsculas.</strong>O atributo foi criado como <code>capacidade</code>, tudo minúsculo.'
+                    : '<strong>Esse atributo não existe no objeto.</strong>Os atributos da sessão são filme, sala, horario, capacidade e vendidos.'};
+      }
+      return {kind:'err', err:'SyntaxError: invalid syntax', msg:'<strong>Escreva só o nome do atributo.</strong>O ponto e o objeto já estão antes da lacuna.'};
+    },
+    hints:[
+      'Atributo é informação guardada. Qual das informações do molde diz quantos lugares a sala tem?',
+      'Estrutura: <code>objeto.atributo</code>, com ponto e sem parênteses.',
+      'Exemplo parecido: <code>print(sessao_imax.horario)</code> mostraria <code>22h</code>.'
+    ],
+    solution:'<code>capacidade</code> O atributo <code>capacidade</code> guarda quantos lugares a sessão tem. Lemos com <code>objeto.atributo</code>, sem parênteses, porque é informação e não ação.',
+    apply(){ S.attrRead = true; }
+  },
+
+  metodo: {
+    title:'Laboratório 4 · Método', file:'sessao.ipynb',
+    mission:'Ana e Beto querem 2 ingressos para as 19h. Peça para o objeto executar a ação de vender.',
+    cells:[
+      {collapsed:'class Sessao: … · sessao_19h = Sessao(…) · sessao_imax = Sessao(…)', n:3},
+      {gap:{line:1, pre:'sessao_19h.', post:'', ph:'?', size:12}, n:4,
+       src:['# Ana e Beto querem 2 ingressos', 'GAP', 'print(sessao_19h.vendidos)']}
+    ],
+    answer:'vender(2)',
+    check(v){
+      v = nospace(v).replace(/^sessao_19h\./,'');
+      if (/^vender\(2\)$/.test(v)) return {ok:true, out:[{t:'2 ingressos vendidos. Restam 38.'},{t:'2'}],
+        msg:'<strong>Venda feita pela ação do objeto.</strong>Ninguém mexeu direto no número: o método <code>vender</code> atualizou o atributo <code>vendidos</code> por dentro.'};
+      if (!v) return {kind:'err', msg:'<strong>A lacuna está vazia.</strong>Escreva a ação que vende ingressos, com a quantidade entre parênteses.'};
+      if (v === 'vender') return {kind:'err', out:[{t:'0'}],
+        msg:'<strong>Nada foi vendido.</strong>Sem parênteses, o Python só aponta para a ação, mas não executa. Por isso <code>vendidos</code> continua 0. Método precisa de parênteses: <code>vender(2)</code>.'};
+      if (v === 'vender()') return {kind:'err', err:"TypeError: Sessao.vender() missing 1 required positional argument: 'quantidade'",
+        msg:'<strong>Faltou dizer quantos ingressos.</strong>O método <code>vender</code> precisa receber a quantidade entre os parênteses.'};
+      let m = v.match(/^vender\((\d+)\)$/);
+      if (m){ const q = +m[1]; const txt = q <= 40 ? `${q} ingressos vendidos. Restam ${40-q}.` : 'Venda recusada: só restam 40 assentos.';
+        return {kind:'nudge', out:[{t:txt},{t:String(q <= 40 ? q : 0)}], rollback:true,
+          msg:`<strong>O método funcionou, mas o pedido foi de 2 ingressos.</strong>Ajuste a quantidade para atender Ana e Beto. A célula foi reiniciada.`}; }
+      if (/^vendidos\(/.test(v)) return {kind:'err', err:"TypeError: 'int' object is not callable",
+        msg:'<strong>vendidos é atributo, ele guarda.</strong>Quem executa a venda é o método <code>vender</code>.'};
+      if (/^vendidos=/.test(v)) return {kind:'nudge', out:[{t:v.split('=')[1] || '?'}], rollback:true,
+        msg:'<strong>O Python aceitou, mas você escreveu direto no atributo e pulou a regra de venda.</strong>Assim alguém poderia vender assento que não existe. Use a ação que o objeto oferece.'};
+      if (/^Vender\(/.test(v)) return {kind:'err', err:"AttributeError: 'Sessao' object has no attribute 'Vender'. Did you mean: 'vender'?",
+        msg:'<strong>Python diferencia maiúsculas de minúsculas.</strong>O método se chama <code>vender</code>, tudo minúsculo.'};
+      if (/^disponiveis\(\)$/.test(v)) return {kind:'err', out:[{t:'0'}],
+        msg:'<strong>Esse método só consulta, não vende.</strong>Para vender, chame a ação <code>vender</code> com a quantidade.'};
+      return {kind:'err', err:'SyntaxError: invalid syntax', msg:'<strong>O Python não reconheceu a chamada.</strong>Um método se chama assim: <code>nome_do_metodo(valor)</code>.'};
+    },
+    hints:[
+      'Método é ação. Qual ação do molde vende ingressos?',
+      'Estrutura: <code>objeto.metodo(valor)</code>, com parênteses e a quantidade dentro.',
+      'Exemplo parecido: <code>sessao_imax.vender(5)</code> venderia 5 ingressos na IMAX.'
+    ],
+    solution:'<code>vender(2)</code> Chamamos o método com parênteses e a quantidade. Ele confere a regra, soma em <code>vendidos</code> e imprime quantos lugares restam.',
+    apply(){ if (!S.objs.sessao_19h.vendidos) S.objs.sessao_19h.vender(2); }
+  },
+
+  sintese: {
+    title:'Desafio final · Missão', file:'missao_final.ipynb',
+    mission:'40 fãs chegaram juntos e querem a mesma sessão. A célula 5 já consultou os lugares livres. Escolha o objeto que consegue atender o grupo.',
+    cells:[
+      {n:5, src:['print(sessao_19h.disponiveis(), sessao_imax.disponiveis())'], fixedOut:'38 60'},
+      {gap:{line:0, pre:'', post:'.vender(40)', ph:'qual sessão?', size:13}, n:6, src:['GAP']}
+    ],
+    answer:'sessao_imax',
+    check(v){
+      v = nospace(v);
+      if (v === 'sessao_imax') return {ok:true, out:[{t:'40 ingressos vendidos. Restam 20.'}],
+        msg:'<strong>Missão cumprida.</strong>Você consultou o estado dos objetos, escolheu a sessão certa e chamou o método. Isso é programar orientado a objetos.'};
+      if (!v) return {kind:'err', msg:'<strong>A lacuna está vazia.</strong>Escreva o nome da sessão, o objeto, que vai executar a venda.'};
+      if (v === 'sessao_19h') return {kind:'nudge', out:[{t:'Venda recusada: só restam 38 assentos.'}], deny:'sessao_19h',
+        msg:'<strong>A regra protegeu a Sala 3.</strong>Ela só tem 38 lugares livres. Olhe a saída da célula 5: qual sessão tem lugar para 40?'};
+      if (v === 'Sessao') return {kind:'err', err:"TypeError: Sessao.vender() missing 1 required positional argument: 'quantidade'",
+        msg:'<strong>Sessao é o molde.</strong>Ingresso se vende numa sessão concreta, ou seja, num objeto criado a partir do molde.'};
+      if (/^\w+$/.test(v)) return {kind:'err', err:`NameError: name '${v}' is not defined`,
+        msg:'<strong>Esse objeto não existe.</strong>As sessões criadas são <code>sessao_19h</code> e <code>sessao_imax</code>.'};
+      return {kind:'err', err:'SyntaxError: invalid syntax', msg:'<strong>Escreva só o nome do objeto.</strong>O <code>.vender(40)</code> já está depois da lacuna.'};
+    },
+    hints:[
+      'Os 40 fãs precisam de um objeto que tenha pelo menos 40 lugares livres.',
+      'Estrutura: <code>nome_do_objeto.vender(40)</code>. Os objetos que existem são <code>sessao_19h</code> e <code>sessao_imax</code>.',
+      'Na saída da célula 5, o primeiro número é da Sala 3 e o segundo é da IMAX.'
+    ],
+    solution:'<code>sessao_imax</code> A Sala 3 só tem 38 livres e a regra do método recusa. A IMAX tem 60, então é esse objeto que executa <code>vender(40)</code> e fica com 20 lugares.',
+    apply(){ if (!S.objs.sessao_imax.vendidos) S.objs.sessao_imax.vender(40); }
+  }
+};
+
+/* ---------- renderização da sala ---------- */
+function roomHTML(key, opts = {}){
+  const o = S.objs[key], ghost = !S.objs.made && !opts.force;
+  let rows = '';
+  for (let r = 0; r < o.rows; r++){
+    let seats = '';
+    for (let s = 0; s < o.perRow; s++){
+      if (o.aisles.includes(s)) seats += '<span class="aisle"></span>';
+      const k = `${r}-${s}`, sold = o.sold.has(k), now = opts.animate && o.fresh.includes(k);
+      const delay = now ? `style="animation-delay:${o.fresh.indexOf(k) * (o.fresh.length > 10 ? 30 : 160)}ms"` : '';
+      seats += `<span class="seat${sold ? ' sold' : ''}${now ? ' now' : ''}" ${delay}></span>`;
+    }
+    rows += `<div class="row"><span class="rl">${String.fromCharCode(65 + r)}</span>${seats}<span class="rl">${String.fromCharCode(65 + r)}</span></div>`;
+  }
+  const hot = opts.hot || '';
+  return `<div class="room${key === 'sessao_imax' ? ' imax' : ''}${ghost ? ' ghost' : ''}${opts.born ? ' born' : ''}${opts.glow ? ' glow' : ''}" data-room="${key}" role="img" aria-label="${o.sala}, ${o.horario}: ${o.vendidos} de ${o.capacidade} lugares vendidos">
+    <div class="room-head"><b>${key}</b><span>${o.sala} · ${o.horario}</span></div>
+    <div class="screen"></div>
+    <div class="seats">${rows}</div>
+    <div class="stats">
+      <span class="stat${hot === 'capacidade' ? ' hot' : ''}">capacidade <b>${ghost ? '?' : o.capacidade}</b></span>
+      <span class="stat${hot === 'vendidos' ? ' hot' : ''}">vendidos <b>${ghost ? '?' : o.vendidos}</b></span>
+      <span class="stat${hot === 'disponiveis' ? ' hot' : ''}">disponiveis() <b>${ghost ? '?' : o.disponiveis()}</b></span>
+    </div>
+    <div class="legend"><span><i></i>livre</span><span><i class="s"></i>vendido</span></div>
+  </div>`;
+}
+function objCard(){
+  const o = S.objs.sessao_19h, hot = S.attrRead;
+  if (!S.objs.made) return '';
+  return `<div class="oh"><span>objeto <b>sessao_19h</b></span><span>atributos</span></div>
+  <div class="attrs">
+    <div class="attr"><i>filme</i>"${o.filme}"</div><div class="attr"><i>sala</i>"${o.sala}"</div>
+    <div class="attr"><i>horario</i>"${o.horario}"</div><div class="attr${hot ? ' hot' : ''}"><i>capacidade</i>${o.capacidade}</div>
+    <div class="attr"><i>vendidos</i>${o.vendidos}</div>
+  </div>`;
+}
+function renderStage(id, anim = {}){
+  if (id === 'objeto') $('#roomsObj').innerHTML = roomHTML('sessao_19h', {born:anim.born}) + roomHTML('sessao_imax', {born:anim.born});
+  if (id === 'atributo'){
+    $('#roomsAttr').innerHTML = roomHTML('sessao_19h', {hot: S.attrRead ? 'capacidade' : ''});
+    $('#objAttr').innerHTML = objCard(); $('#objAttr').style.display = S.objs.made ? '' : 'none';
+  }
+  if (id === 'metodo'){
+    $('#roomsMeth').innerHTML = roomHTML('sessao_19h', {animate:anim.sell, hot: S.done.metodo ? 'vendidos' : '', glow:anim.sell});
+    renderRule();
+  }
+  if (id === 'sintese'){
+    $('#roomsSyn').innerHTML = roomHTML('sessao_19h', {hot: anim.deny ? 'disponiveis' : ''}) + roomHTML('sessao_imax', {animate:anim.sell, glow:anim.sell, hot: S.done.sintese ? 'vendidos' : ''});
+    renderQueue(anim.sell);
+    if (anim.deny){ const r = $('[data-room="sessao_19h"]', $('#roomsSyn')); r && r.classList.add('deny'); }
+  }
+  if (id === 'fechamento') renderFinal();
+}
+function renderRule(){
+  const z = $('#ruleZone');
+  if (!S.done.metodo){ z.innerHTML = ''; return; }
+  if (!S.ruleTested){
+    z.innerHTML = `<div class="predict"><p>Previsão rápida: um cliente pede <b>40 ingressos</b> para as 19h. O que o método faz?</p>
+      <div class="opts"><button class="btn btn-ghost" data-pred="vende" type="button">Vende os 40</button><button class="btn btn-ghost" data-pred="recusa" type="button">Recusa a venda</button></div></div>`;
+  } else {
+    z.innerHTML = `<div class="term"><div class="th"><i></i><i></i><i></i>&nbsp;sessao_19h.vender(40)</div><pre>${esc(S.ruleOut)}</pre></div>
+      <div class="concept" style="margin-top:.8rem"><div class="ic"><svg><use href="#i-meth"/></svg></div><div><strong>${S.ruleGuess === 'recusa' ? 'Previsão certa.' : 'O método recusou.'}</strong><span>A regra mora dentro do método. Toda venda feita pelo método passa por ela, e assento que não existe não é vendido.</span></div></div>`;
+  }
+}
+function renderQueue(go){
+  const q = $('#queue'), sold = S.done.sintese;
+  let fans = '';
+  for (let i = 0; i < 40; i++) fans += `<svg class="fan${go ? ' in' : ''}" style="--i:${i};${sold && !go ? 'opacity:0' : ''}" viewBox="0 0 16 20"><use href="#i-fan"/></svg>`;
+  q.innerHTML = `<div class="ql"><span>${sold ? 'Grupo acomodado na IMAX' : 'Fila do grupo'}</span><b>${sold ? '0 na fila' : '40 fãs'}</b></div>${fans}`;
+}
+function renderFinal(){
+  const n = Object.keys(S.badges).length;
+  $('#finalStats').innerHTML = `<div><b>${S.xp}</b><span>XP conquistado</span></div><div><b>${n}/5</b><span>insígnias</span></div><div><b>${S.objs.sessao_19h.vendidos + S.objs.sessao_imax.vendidos}</b><span>ingressos vendidos sem erro</span></div>`;
+}
+
+/* ---------- problema: caos de variáveis ---------- */
+function chip(txt, red, isNew){
+  const c = document.createElement('span');
+  c.className = 'chip' + (red ? ' red' : '') + (isNew ? ' new' : '');
+  c.textContent = txt;
+  c.style.left = (2 + Math.random() * 74) + '%'; c.style.top = (4 + Math.random() * 70) + '%';
+  c.style.setProperty('--d', (4 + Math.random() * 4) + 's'); c.style.setProperty('--dl', (-Math.random() * 4) + 's');
+  c.style.setProperty('--x', (Math.random() * 30 - 15) + 'px'); c.style.setProperty('--y', (Math.random() * 30 - 15) + 'px');
+  c.style.setProperty('--r', (Math.random() * 8 - 4) + 'deg');
+  return c;
+}
+function seedChaos(){
+  const box = $('#chaos'); $$('.chip', box).forEach(c => c.remove());
+  ['filme_19h = "Vingadores"','sala_19h = "Sala 3"','horario_19h = "19h"','capacidade_19h = 40','vendidos_19h = 0',
+   'filme_22h = "Vingadores"','sala_22h = "IMAX"','horario_22h = "22h"','capacidade_22h = 60','vendidos_22h = 0'
+  ].forEach((t,i) => box.prepend(chip(t, i >= 5)));
+  $('#varCount').textContent = 10; $('#sesCount').textContent = 2;
+}
+let exploding = false;
+$('#explode').addEventListener('click', () => {
+  if (exploding) return; exploding = true;
+  const box = $('#chaos'), names = ['filme','sala','horario','capacidade','vendidos'], hours = ['14h','16h','18h','20h','21h','23h'];
+  let count = 10, ses = 2, i = 0;
+  const tick = () => {
+    if (ses >= 30){ exploding = false; return; }
+    ses++; const h = hours[i++ % hours.length] + '_' + ['seg','ter','qua','qui','sex','sab','dom'][ses % 7];
+    names.forEach(n => { if (box.querySelectorAll('.chip').length < 70) box.prepend(chip(`${n}_${h}`, ses % 2, true)); });
+    count += 5; $('#varCount').textContent = count; $('#sesCount').textContent = ses;
+    setTimeout(tick, reduce ? 0 : 70);
+  };
+  tick();
+});
+
+/* ---------- navegação ---------- */
+const sections = $$('.step');
+function buildJourney(){
+  $('#journey').innerHTML = STEPS.map((s,i) => `<button type="button" data-i="${i}" aria-label="Etapa ${i+1}: ${s.name}"></button>`).join('');
+  $$('#journey button').forEach(b => b.addEventListener('click', () => { const i = +b.dataset.i; if (canReach(i)) go(i); else flashGate(); }));
+  $('#badges').innerHTML = BADGES.map(b => `<span class="badge" data-b="${b.id}" title="Insígnia ${b.name}"><svg><use href="#${b.icon}"/></svg></span>`).join('');
+}
+const labDone = i => !STEPS[i].lab || S.done[STEPS[i].lab];
+function canReach(i){ if (S.teacher) return true; for (let k = 0; k < i; k++) if (!labDone(k)) return false; return true; }
+function go(i, opts = {}){
+  i = Math.max(0, Math.min(STEPS.length - 1, i));
+  const back = i < S.step; S.step = i;
+  sections.forEach((s,k) => { s.classList.toggle('active', k === i); s.classList.toggle('back', k === i && back); });
+  renderStage(STEPS[i].id, opts.anim || {});
+  if (STEPS[i].id === 'problema' && !$('#chaos .chip')) seedChaos();
+  if (STEPS[i].id === 'fechamento' && !opts.quiet) setTimeout(() => burst(innerWidth/2, innerHeight/3, 140), 900);
+  updateNav();
+  scrollTo({top:0, behavior: reduce ? 'auto' : 'smooth'});
+}
+function updateNav(){
+  const i = S.step;
+  $('#pos').textContent = `${i+1} / ${STEPS.length}`;
+  $('#prev').disabled = i === 0;
+  const locked = !labDone(i) && !S.teacher;
+  $('#next').disabled = i === STEPS.length - 1;
+  $('#nav').classList.toggle('locked', locked && i < STEPS.length - 1);
+  $$('#journey button').forEach((b,k) => { b.classList.toggle('here', k === i); b.classList.toggle('done', !!(k < i || (STEPS[k].lab && S.done[STEPS[k].lab]))); });
+  $$('.step [data-open-lab]').forEach(b => {
+    const id = b.closest('.step').dataset.lab;
+    if (S.done[id]){ b.classList.remove('pulse'); b.innerHTML = '<svg><use href="#i-check"/></svg> Laboratório concluído'; b.className = 'btn btn-done'; }
+  });
+  $('#tpStep').textContent = `${i+1}/${STEPS.length}`;
+  $('#plan').textContent = `${STEPS[i].name}: previsto de ${fmt(STEPS[i].t[0])} a ${fmt(STEPS[i].t[1])}`;
+}
+function flashGate(){ const n = $('#nav'); n.classList.add('locked'); const g = $('.gate'); g.animate([{transform:'translateY(0)'},{transform:'translateY(-6px)'},{transform:'translateY(0)'}], {duration:400}); }
+$('#prev').addEventListener('click', () => go(S.step - 1));
+$('#next').addEventListener('click', () => { if (labDone(S.step) || S.teacher) go(S.step + 1); else { flashGate(); openLab(STEPS[S.step].lab); } });
+document.addEventListener('click', e => {
+  const g = e.target.closest('[data-go="next"]'); if (g) go(S.step + 1);
+  const o = e.target.closest('[data-open-lab]'); if (o){ const id = o.closest('.step').dataset.lab; openLab(id); }
+  const p = e.target.closest('[data-pred]'); if (p) testRule(p.dataset.pred);
+});
+
+/* ---------- teste da regra (previsão) ---------- */
+function testRule(guess){
+  S.ruleGuess = guess; S.ruleTested = true;
+  S.ruleOut = S.objs.sessao_19h.vender(40);
+  renderRule();
+  const r = $('[data-room="sessao_19h"]', $('#roomsMeth'));
+  if (r){ r.classList.remove('glow'); void r.offsetWidth; r.classList.add('deny'); }
+  if (guess === 'recusa') addXP(50, $('#ruleZone'));
+}
+
+/* ---------- XP, insígnias, efeitos ---------- */
+function addXP(n, el){
+  S.xp += n; $('#xpVal').textContent = S.xp;
+  const x = $('#xp'); x.classList.remove('bump'); void x.offsetWidth; x.classList.add('bump');
+  if (el){ const r = el.getBoundingClientRect(); const f = document.createElement('div'); f.className = 'xpfloat'; f.textContent = `+${n} XP`;
+    f.style.left = (r.left + r.width/2 - 50) + 'px'; f.style.top = (r.top + 10) + 'px'; document.body.append(f); setTimeout(() => f.remove(), 1500); }
+}
+function giveBadge(id, seen){
+  if (S.badges[id]) return; S.badges[id] = seen ? 'seen' : 'on';
+  const el = $(`.badge[data-b="${id}"]`); el && el.classList.add(seen ? 'seen' : 'on');
+  if (seen) return;
+  const b = BADGES.find(x => x.id === id), t = $('#toast');
+  t.innerHTML = `<span class="badge on"><svg><use href="#${b.icon}"/></svg></span><div><small>Insígnia desbloqueada</small><b>${b.name}</b></div>`;
+  t.classList.add('show'); clearTimeout(giveBadge.t); giveBadge.t = setTimeout(() => t.classList.remove('show'), 2600);
+}
+const fx = $('#fx'), ctx = fx.getContext('2d'); let parts = [], raf = 0;
+function sizeFx(){ fx.width = innerWidth * devicePixelRatio; fx.height = innerHeight * devicePixelRatio; ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0); }
+sizeFx(); addEventListener('resize', sizeFx);
+function burst(x, y, n = 80){
+  if (reduce) return;
+  const cols = ['#f5c451','#ffdd8a','#d7263d','#fff4dc','#4fe3c1'];
+  for (let i = 0; i < n; i++){ const a = Math.random() * Math.PI * 2, v = 4 + Math.random() * 8;
+    parts.push({x, y, vx:Math.cos(a)*v, vy:Math.sin(a)*v - 4, r:2 + Math.random()*4, c:cols[i % cols.length], pop:Math.random() < .35, life:1, rot:Math.random()*6}); }
+  if (!raf) loop();
+}
+function loop(){
+  ctx.clearRect(0,0,innerWidth,innerHeight);
+  parts = parts.filter(p => p.life > 0);
+  for (const p of parts){
+    p.vy += .22; p.vx *= .985; p.x += p.vx; p.y += p.vy; p.life -= .012; p.rot += .1;
+    ctx.globalAlpha = Math.max(0, p.life); ctx.fillStyle = p.c;
+    if (p.pop){ ctx.beginPath(); ctx.arc(p.x, p.y, p.r*1.4, 0, 7); ctx.arc(p.x + p.r, p.y - p.r*.6, p.r*1.1, 0, 7); ctx.fill(); }
+    else { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.fillRect(-p.r, -p.r/2, p.r*2, p.r); ctx.restore(); }
+  }
+  ctx.globalAlpha = 1;
+  raf = parts.length ? requestAnimationFrame(loop) : 0;
+}
+
+/* ---------- laboratório ---------- */
+const dlg = $('#lab'); let cur = null;
+function buildLab(id){
+  const L = LABS[id]; cur = id;
+  $('#labTitle').textContent = L.file; $('#labSub').textContent = L.title;
+  let html = `<div class="mission"><svg><use href="#i-target"/></svg><div>${L.mission}</div></div>`;
+  L.cells.forEach((c,ci) => {
+    if (c.collapsed){ html += `<div class="cell"><div class="exec">[${c.n}]</div><div class="collapsed">${c.collapsed}</div></div>`; return; }
+    const lines = c.src.map((ln, li) => {
+      if (c.gap && li === c.gap.line){
+        const pre = hl(c.gap.pre), post = hl(c.gap.post);
+        return `<span class="ln gapline">${pre}<input class="gap" id="gap" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${c.gap.ph}" size="${c.gap.size}" aria-label="Lacuna do código">${post}<span class="c">  # complete aqui</span></span>`;
+      }
+      return `<span class="ln">${hl(ln)}</span>`;
+    }).join('');
+    const active = !!c.gap;
+    html += `<div class="cell${active ? ' active' : ''}" ${active ? 'id="activeCell"' : ''}>
+      <div class="gutter">${active ? `<button class="run" id="cellRun" type="button" aria-label="Executar célula"><svg><use href="#i-play"/></svg></button>` : `<span class="exec">[${c.n}]</span>`}</div>
+      <div class="code">${lines}</div>
+      ${c.fixedOut ? `<span class="out-gutter" style="display:block"></span><div class="out show">${esc(c.fixedOut)}</div>` : `<span class="out-gutter"></span><div class="out" id="out" aria-live="polite"></div>`}
+    </div>`;
+  });
+  html += `<div class="fb" id="fb" role="status" aria-live="polite"></div>`;
+  $('#labBody').innerHTML = html;
+  const g = $('#gap'); g.addEventListener('input', () => { g.size = Math.max(g.placeholder.length, g.value.length + 1); });
+  g.addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); run(); } });
+  $('#cellRun').addEventListener('click', run);
+  $('#labSolution').hidden = !((S.attempts[id] || 0) >= 3);
+  $('#labContinue').hidden = !S.done[id];
+  $('#labRun').disabled = false;
+  if (S.done[id]){ g.value = L.answer; g.size = L.answer.length + 1; g.disabled = true; $('#activeCell').className = 'cell ok'; showOut(L.check(L.answer).out); fb('ok', L.check(L.answer).msg); $('#labRun').disabled = true; }
+}
+function openLab(id){ if (!id) return; buildLab(id); dlg.showModal(); setTimeout(() => { const g = $('#gap'); if (g && !g.disabled) g.focus(); }, 60); }
+function closeLab(){ dlg.open && dlg.close(); }
+dlg.addEventListener('close', () => { $$('.step.active [data-open-lab]').forEach(b => b.focus({preventScroll:true})); });
+dlg.addEventListener('click', e => { if (e.target === dlg) closeLab(); });
+$('#labClose').addEventListener('click', closeLab);
+$('#labRun').addEventListener('click', run);
+$('#labHint').addEventListener('click', () => {
+  const L = LABS[cur], lv = S.hint[cur] = Math.min((S.hint[cur] || 0) + 1, 3);
+  fb('hint', `<strong>Dica ${lv} de 3</strong>${L.hints[lv-1]}`);
+});
+$('#labReset').addEventListener('click', () => { if (S.done[cur]) return; const g = $('#gap'); g.value = ''; g.size = g.placeholder.length; $('#activeCell').className = 'cell active'; $('#out').className = 'out'; $('#out').innerHTML = ''; $('#activeCell').classList.remove('has-out'); fb(); g.focus(); });
+$('#labSolution').addEventListener('click', () => reveal());
+$('#labReveal').addEventListener('click', () => reveal());
+$('#labContinue').addEventListener('click', () => { closeLab(); });
+function reveal(){ const L = LABS[cur], g = $('#gap'); if (S.done[cur]) return; g.value = L.answer; g.size = L.answer.length + 1; fb('hint', `<strong>Solução comentada</strong>${L.solution} Clique em Executar para ver o resultado.`); g.focus(); }
+function fb(kind, msg){
+  const f = $('#fb'); if (!kind){ f.className = 'fb'; f.innerHTML = ''; return; }
+  const icon = kind === 'ok' ? 'i-check' : kind === 'hint' ? 'i-bulb' : kind === 'nudge' ? 'i-target' : 'i-alert';
+  f.className = 'fb show ' + kind; f.innerHTML = `<svg><use href="#${icon}"/></svg><div>${msg}</div>`;
+  f.style.animation = 'none'; void f.offsetWidth; f.style.animation = '';
+}
+function showOut(lines, err){
+  const o = $('#out'); if (!o) return;
+  let h = (lines || []).map(l => l.muted ? `<span class="muted">${esc(l.muted)}</span>` : esc(l.t)).join('\n');
+  if (err) h += (h ? '\n' : '') + `<span class="e">Traceback (most recent call last):\n  File "&lt;célula&gt;", line 1, in &lt;module&gt;\n${esc(err)}</span>`;
+  o.innerHTML = h; o.className = h ? 'out show' : 'out'; $('#activeCell').classList.toggle('has-out', !!h);
+}
+function run(){
+  if (S.done[cur]) return;
+  const L = LABS[cur], g = $('#gap'), cell = $('#activeCell'), btn = $('#cellRun');
+  btn.classList.add('busy'); $('#labRun').disabled = true;
+  setTimeout(() => {
+    btn.classList.remove('busy'); $('#labRun').disabled = false;
+    const r = L.check(g.value);
+    cell.classList.remove('bad','ok','active'); void cell.offsetWidth;
+    if (r.ok){
+      cell.classList.add('ok'); g.disabled = true; showOut(r.out); fb('ok', r.msg); $('#labRun').disabled = true;
+      complete(cur, false);
+      $('#labContinue').hidden = false; $('#labSolution').hidden = true;
+      const rc = $('#cellRun').getBoundingClientRect(); burst(rc.left + 16, rc.top + 16, 70);
+      setTimeout(() => $('#labContinue').focus(), 50);
+    } else {
+      S.attempts[cur] = (S.attempts[cur] || 0) + (r.kind === 'err' ? 1 : 0);
+      cell.classList.add(r.kind === 'nudge' ? 'active' : 'bad');
+      showOut(r.out, r.err); fb(r.kind, r.msg);
+      if (r.deny){ renderStage('sintese', {deny:true}); }
+      if ((S.attempts[cur] || 0) >= 3) $('#labSolution').hidden = false;
+      g.focus(); g.select();
+    }
+  }, reduce ? 50 : 520);
+}
+function complete(id, seen){
+  if (S.done[id]) return;
+  S.done[id] = true; LABS[id].apply();
+  if (!seen) addXP(100, $('#activeCell') || $('#xp'));
+  giveBadge(id, seen);
+  const anim = {born: id === 'objeto', sell: id === 'metodo' || id === 'sintese'};
+  renderStage(STEPS[S.step].id, anim);
+  if (id === 'classe') setTimeout(() => { const bp = $('#bp').getBoundingClientRect(); burst(bp.left + bp.width/2, bp.top + 40, 60); }, 400);
+  if (id === 'sintese') setTimeout(() => burst(innerWidth/2, innerHeight/2, 160), 900);
+  updateNav();
+}
+
+/* ---------- modo professor e cronômetro ---------- */
+const T = {run:false, base:0, acc:0};
+function elapsed(){ return Math.floor((T.acc + (T.run ? Date.now() - T.base : 0)) / 1000); }
+setInterval(() => {
+  const e = elapsed(), c = $('#clock'); c.textContent = `${String(Math.floor(e/60)).padStart(2,'0')}:${String(e%60).padStart(2,'0')}`;
+  const end = STEPS[S.step].t[1]; c.className = 'clock' + (e > 840 ? ' late' : e > end ? ' warn' : '');
+}, 250);
+$('#tStart').addEventListener('click', () => { if (!T.run){ T.run = true; T.base = Date.now(); } });
+$('#tPause').addEventListener('click', () => { if (T.run){ T.acc += Date.now() - T.base; T.run = false; } });
+$('#tZero').addEventListener('click', () => { T.run = false; T.acc = 0; });
+$('#tSkip').addEventListener('click', () => { const id = STEPS[S.step].lab; if (id && !S.done[id]) complete(id, true); go(S.step + 1); });
+$('#tRestart').addEventListener('click', restart);
+function restart(){
+  closeLab(); freshObjects(); Object.assign(S, {xp:0, badges:{}, done:{}, attempts:{}, hint:{}, ruleTested:false, attrRead:false});
+  $('#xpVal').textContent = 0; $$('.badge').forEach(b => b.className = 'badge'); $('#bp').classList.remove('on');
+  $$('.step [data-open-lab]').forEach(b => { b.className = 'btn btn-primary pulse'; b.innerHTML = `<svg><use href="#i-code"/></svg> ${b.closest('[data-id="sintese"]') ? 'Abrir o desafio' : 'Abrir laboratório'}`; });
+  seedChaos(); go(0, {quiet:true});
+}
+function setTeacher(on){ S.teacher = on; document.body.classList.toggle('teacher', on); updateNav(); }
+if (/[?&]professor\b/.test(location.search)) setTeacher(true);
+
+document.addEventListener('keydown', e => {
+  const typing = e.target.matches('input, textarea');
+  if (dlg.open){
+    if ((e.key === 'r' || e.key === 'R') && S.teacher && e.altKey){ e.preventDefault(); reveal(); }
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter'){ e.preventDefault(); run(); }
+    if (!typing && (e.key === 'r' || e.key === 'R') && S.teacher){ e.preventDefault(); reveal(); }
+    return;
+  }
+  if (typing) return;
+  if (e.key === 'ArrowRight' || e.key === 'PageDown'){ e.preventDefault(); $('#next').click(); }
+  if (e.key === 'ArrowLeft' || e.key === 'PageUp'){ e.preventDefault(); go(S.step - 1); }
+  if (e.key === 'p' || e.key === 'P') setTeacher(!S.teacher);
+  if (e.key === 'f' || e.key === 'F'){ document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.().catch(() => {}); }
+  if ((e.key === 'l' || e.key === 'L') && STEPS[S.step].lab) openLab(STEPS[S.step].lab);
+});
+
+/* ---------- preload ---------- */
+buildJourney(); go(0, {quiet:true});
+const pre = $('#preload'), bar = $('#loadBar'), num = $('#leaderNum');
+let opened = false;
+function openShow(){
+  if (opened) return; opened = true;
+  pre.classList.add('out'); document.body.classList.add('open');
+  setTimeout(() => $$('.curtain').forEach(c => c.remove()), 1600);
+}
+$('#skip').addEventListener('click', openShow);
+if (reduce){ bar.style.width = '100%'; setTimeout(openShow, 300); }
+else {
+  let n = 3; bar.style.width = '20%';
+  const fonts = (document.fonts && document.fonts.ready) ? Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 2500))]) : Promise.resolve();
+  const count = setInterval(() => { n--; if (n > 0){ num.textContent = n; bar.style.width = (100 - n*25) + '%'; } else clearInterval(count); }, 700);
+  Promise.all([fonts, new Promise(r => setTimeout(r, 2100))]).then(() => { bar.style.width = '100%'; num.textContent = 'POO'; setTimeout(openShow, 350); });
+}
+})();
+</script>
+</body>
+</html>
