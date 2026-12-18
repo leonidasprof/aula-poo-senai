@@ -432,6 +432,48 @@ body.teacher .teacher-only{display:inline-flex !important}
 .blueprint .born-from span{width:100%;font-family:var(--f-mono);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
 .blueprint .born-from b{padding:.3rem .6rem;border-radius:8px;background:#7aa2ff1f;border:1px solid #7aa2ff55;color:#dfe7ff;font-weight:600}
 .journey button[data-i="7"]{margin-left:10px}
+/* ---------- ilustrações dos conceitos ---------- */
+.illo-cap{display:flex;align-items:center;gap:.5rem;margin:0 0 .6rem;font-family:var(--f-mono);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.illo-cap::before{content:"";width:18px;height:2px;background:currentColor}
+.stage > .fix{margin:1rem 0 0}
+.pack-row{display:grid;grid-template-columns:1fr auto 1fr;gap:.7rem;align-items:center;margin-top:.9rem}
+.pack-side{padding:.8rem;border-radius:14px;background:#0f0d16;border:1px solid var(--line);min-height:100%}
+.pack-side h4{font-family:var(--f-mono);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;margin-bottom:.5rem}
+.pack-side.bad h4{color:var(--err)}.pack-side.good h4{color:var(--ok)}
+.pack-side .postit{display:inline-block;margin:.15rem;font-size:.68rem;padding:.3rem .45rem}
+.pack-arrow{font-family:var(--f-display);font-size:2.2rem;color:var(--gold)}
+.pack{border-radius:12px;border:2px solid var(--ok);background:#46d68c10;padding:.6rem}
+.pack b{display:block;font-family:var(--f-display);font-size:1.3rem;letter-spacing:.03em;color:#cfffe5;line-height:1}
+.pack .pk{display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.45rem}
+.pack .pk span{font-family:var(--f-mono);font-size:.66rem;padding:.2rem .4rem;border-radius:6px;background:#ffffff10;color:var(--ink2)}
+.pack .pk span.act{background:#4fe3c11f;color:#9ff3df}
+.tags{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:.6rem}
+.tagc{position:relative;display:grid;grid-template-columns:auto 1fr;gap:.2rem .7rem;align-items:center;padding:.75rem .85rem .75rem 1.1rem;border-radius:12px 18px 18px 12px;background:linear-gradient(135deg,#fff2d0,#f5c451);color:#2a1a06;box-shadow:0 8px 18px #0006;animation:born .7s var(--ease-back) both}
+.tagc:nth-child(2){animation-delay:.08s}.tagc:nth-child(3){animation-delay:.16s}.tagc:nth-child(4){animation-delay:.24s}.tagc:nth-child(5){animation-delay:.32s}
+.tagc::before{content:"";position:absolute;left:.4rem;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:#08070d}
+.tagc svg{grid-row:span 2;width:30px;height:30px}
+.tagc i{font-style:normal;font-family:var(--f-mono);font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;opacity:.7}
+.tagc b{font-size:1.02rem;line-height:1.15}
+.tagc.big{background:linear-gradient(135deg,#ffe0e5,#ff8fa0)}
+.tags-head{display:flex;align-items:center;gap:.7rem;margin-bottom:.7rem;padding:.6rem .8rem;border-radius:12px;background:#15121f;border:1px solid var(--line)}
+.tags-head .mini{flex:none;width:58px;height:40px;border-radius:8px;background:linear-gradient(135deg,#fff2d0,#f5c451);display:grid;place-items:center;color:#2a1a06}
+.tags-head .mini svg{width:26px;height:26px}
+.tags-head span{font-size:.9rem;color:var(--ink2)}.tags-head b{color:var(--ink)}
+.mold{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1.3fr);gap:.6rem;align-items:center;margin-top:1rem}
+.mold-blank{padding:.8rem;border-radius:14px;border:2px dashed #7aa2ff;background:#7aa2ff0d;color:#cfd9ff;font-family:var(--f-mono);font-size:.74rem;line-height:1.9}
+.mold-blank b{display:block;font-family:var(--f-display);font-size:1.25rem;letter-spacing:.04em;color:#dfe7ff;margin-bottom:.2rem}
+.mold-blank u{text-decoration:none;border-bottom:1.5px dashed #7aa2ff;padding:0 1.6em}
+.mold-out{display:grid;gap:.45rem}
+.mold-out .sticket{padding:.55rem .75rem}
+.mold-out .sticket b{font-size:1.15rem}
+.mold-out .sticket span{font-size:.74rem}
+.mold-out .sticket.more{background:transparent;border:2px dashed #ffffff33;color:var(--mute);text-align:center;animation-delay:.3s}
+.mold-arrows{display:flex;flex-direction:column;gap:.3rem;font-family:var(--f-display);font-size:1.7rem;color:var(--gold);line-height:1}
+@media (max-width:560px){
+  .pack-row{grid-template-columns:1fr}.pack-arrow{transform:rotate(90deg);justify-self:center;line-height:.6}
+  .mold{grid-template-columns:1fr}.mold-arrows{flex-direction:row;justify-content:center;transform:rotate(90deg)}
+  .mold-arrows span:nth-child(n+2){display:none}
+}
 /* ---------- fixação: arrastar o conceito ---------- */
 .fix{margin-bottom:1rem;border-radius:18px;background:linear-gradient(160deg,#1d1730,#120f1a);border:1px solid #b38cff55;padding:1rem 1rem 1.1rem;box-shadow:0 18px 40px #0006}
 .fix-head{display:flex;justify-content:space-between;align-items:center;font-family:var(--f-mono);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--violet)}
@@ -559,6 +601,10 @@ canvas#fx{position:fixed;inset:0;z-index:115;pointer-events:none}
     <symbol id="i-redo" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 12a8 8 0 1 0 2.4-5.7L4 8.6M4 4v4.6h4.6"/></symbol>
     <symbol id="i-wifi" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M2 9a15 15 0 0 1 20 0M5.5 12.5a10 10 0 0 1 13 0M9 16a5 5 0 0 1 6 0M12 19.5v.5"/></symbol>
     <symbol id="i-fan" viewBox="0 0 16 20"><circle cx="8" cy="4.5" r="3.6" fill="currentColor"/><path fill="currentColor" d="M1.5 20v-5.5A6.5 6.5 0 0 1 8 9a6.5 6.5 0 0 1 6.5 5.5V20z"/></symbol>
+    <symbol id="i-film" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path stroke="currentColor" stroke-width="2" d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></symbol>
+    <symbol id="i-door" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M5 21V4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v17M3 21h18"/><circle cx="15" cy="12.5" r="1.3" fill="currentColor"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-seat" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M6 12V6a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v6M4 12h16v5H4zM6 17v4M18 17v4"/></symbol>
     <symbol id="i-ticket" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4z"/><path stroke="currentColor" stroke-width="2" stroke-dasharray="2 2" d="M14 7v10"/></symbol>
   </defs>
 </svg>
@@ -637,15 +683,22 @@ canvas#fx{position:fixed;inset:0;z-index:115;pointer-events:none}
         <div><b>Problema 2</b><span>Regra esquecida: a venda é uma conta solta, e ninguém confere se ainda há lugar.</span></div>
         <div><b>A solução</b><span><strong>Programação Orientada a Objetos</strong>: organizar o código em objetos. Cada objeto junta, num lugar só, as informações e as ações de uma coisa do mundo real, com as regras dentro.</span></div>
       </div>
-      <div class="cta-row">
-        <button class="btn btn-ghost" id="explode" type="button">Simular as 30 sessões da semana</button>
-      </div>
     </div>
     <div class="stage">
-      <div class="fix" data-fix="poo"></div>
+      <p class="illo-cap">Antes e depois da POO</p>
       <div class="chaos" id="chaos" aria-label="Variáveis soltas espalhadas">
         <div class="counter"><b id="varCount">10</b><span>variáveis soltas<br>para <span id="sesCount">2</span> sessões</span></div>
       </div>
+      <div class="cta-row" style="margin-top:.7rem"><button class="btn btn-ghost" id="explode" type="button">Simular as 30 sessões da semana</button></div>
+      <div class="pack-row" aria-label="Sem POO, informações soltas. Com POO, tudo da sessão junto num objeto">
+        <div class="pack-side bad"><h4>Sem POO</h4><span class="postit">sala_19h</span><span class="postit">capacidade_19h</span><span class="postit">vendidos_19h</span><span class="postit dim">sala_22h</span><span class="postit dim">vendidos_22h</span></div>
+        <div class="pack-arrow" aria-hidden="true">&rarr;</div>
+        <div class="pack-side good"><h4>Com POO</h4>
+          <div class="pack"><b>Sessão 19h</b><div class="pk"><span>sala</span><span>capacidade</span><span>vendidos</span><span class="act">vender()</span></div></div>
+          <div class="pack" style="margin-top:.45rem;opacity:.8"><b>Sessão 22h</b><div class="pk"><span>sala</span><span>capacidade</span><span>vendidos</span><span class="act">vender()</span></div></div>
+        </div>
+      </div>
+      <div class="fix" data-fix="poo"></div>
     </div>
   </section>
   <section class="step" data-id="c-objeto" aria-labelledby="t-c-objeto">
@@ -658,12 +711,10 @@ canvas#fx{position:fixed;inset:0;z-index:115;pointer-events:none}
       </div>
     </div>
     <div class="stage">
+      <p class="illo-cap">Dois objetos do cinema</p>
+      <div class="rooms two" id="roomsCObj"></div>
+      <p class="stage-note">Cada sala é uma sessão concreta, um objeto. Vender na Sala 3 não muda nada na IMAX.</p>
       <div class="fix" data-fix="objeto"></div>
-      <div class="tickets">
-        <div class="sticket"><span class="st-k">objeto</span><b>Sala 3 · 19h</b><span>Vingadores: Doutor Destino</span><span>40 poltronas · 0 vendidas</span></div>
-        <div class="sticket imax"><span class="st-k">objeto</span><b>IMAX · 22h</b><span>Vingadores: Doutor Destino</span><span>60 poltronas · 0 vendidas</span></div>
-      </div>
-      <p class="stage-note">Duas sessões, dois objetos. Vender na Sala 3 não muda nada na IMAX.</p>
     </div>
   </section>
   <section class="step" data-id="c-atributo" aria-labelledby="t-c-atributo">
@@ -676,16 +727,17 @@ canvas#fx{position:fixed;inset:0;z-index:115;pointer-events:none}
       </div>
     </div>
     <div class="stage">
-      <div class="fix" data-fix="atributo"></div>
-      <div class="objcard plain">
-        <div class="oh"><span>objeto <b>Sala 3 · 19h</b></span><span>atributos</span></div>
-        <div class="attrs">
-          <div class="attr"><i>filme</i>Vingadores: Doutor Destino</div><div class="attr"><i>sala</i>Sala 3</div>
-          <div class="attr"><i>horário</i>19h</div><div class="attr hot"><i>capacidade</i>40</div>
-          <div class="attr hot"><i>vendidos</i>0</div>
-        </div>
+      <p class="illo-cap">O que a sessão das 19h guarda</p>
+      <div class="tags-head"><div class="mini"><svg><use href="#i-ticket"/></svg></div><span>O objeto <b>Sala 3 · 19h</b> carrega 5 etiquetas. Cada etiqueta é um atributo.</span></div>
+      <div class="tags">
+        <div class="tagc"><svg><use href="#i-film"/></svg><i>filme</i><b>Vingadores: Doutor Destino</b></div>
+        <div class="tagc"><svg><use href="#i-door"/></svg><i>sala</i><b>Sala 3</b></div>
+        <div class="tagc"><svg><use href="#i-clock"/></svg><i>horário</i><b>19h</b></div>
+        <div class="tagc"><svg><use href="#i-seat"/></svg><i>capacidade</i><b>40 poltronas</b></div>
+        <div class="tagc big"><svg><use href="#i-ticket"/></svg><i>vendidos</i><b>0 ingressos</b></div>
       </div>
       <p class="stage-note">Atributo responde: o que este objeto tem agora? Quantos lugares a Sala 3 tem? 40.</p>
+      <div class="fix" data-fix="atributo"></div>
     </div>
   </section>
   <section class="step" data-id="c-metodo" aria-labelledby="t-c-metodo">
@@ -698,13 +750,14 @@ canvas#fx{position:fixed;inset:0;z-index:115;pointer-events:none}
       </div>
     </div>
     <div class="stage">
-      <div class="fix" data-fix="metodo"></div>
+      <p class="illo-cap">A sessão em ação</p>
       <div class="rooms" id="roomsDemo"></div>
       <div class="demo-act">
         <button class="btn btn-ghost" data-demo="2" type="button"><svg><use href="#i-meth"/></svg> Ação: vender 2 ingressos</button>
         <button class="btn btn-ghost" data-demo="50" type="button"><svg><use href="#i-meth"/></svg> Ação: vender 50 ingressos</button>
       </div>
       <div class="demo-msg" id="demoMsg" aria-live="polite">Toque numa ação e veja a sessão responder.</div>
+      <div class="fix" data-fix="metodo"></div>
     </div>
   </section>
   <section class="step" data-id="c-classe" aria-labelledby="t-c-classe">
@@ -718,7 +771,7 @@ canvas#fx{position:fixed;inset:0;z-index:115;pointer-events:none}
       </div>
     </div>
     <div class="stage">
-      <div class="fix" data-fix="classe"></div>
+      <p class="illo-cap">O molde e o que nasce dele</p>
       <div class="blueprint on" id="bpConcept">
         <div class="stamp">MOLDE</div>
         <div class="head"><span>classe · a ficha de toda sessão</span></div>
@@ -729,8 +782,18 @@ canvas#fx{position:fixed;inset:0;z-index:115;pointer-events:none}
           <div class="field"><i>atributo</i>vendidos</div>
         </div>
         <div class="methods"><span class="meth">método: vender ingressos</span><span class="meth">método: contar lugares livres</span></div>
-        <div class="born-from"><span>desta ficha nascem</span><b>Sala 3 · 19h</b><b>IMAX · 22h</b><b>quantas precisar</b></div>
       </div>
+      <div class="mold" aria-label="Uma ficha em branco gera várias sessões preenchidas">
+        <div class="mold-blank"><b>Sessao</b>filme <u></u><br>sala <u></u><br>horário <u></u><br>capacidade <u></u><br>vendidos <u></u></div>
+        <div class="mold-arrows" aria-hidden="true"><span>&rarr;</span><span>&rarr;</span><span>&rarr;</span></div>
+        <div class="mold-out">
+          <div class="sticket"><b>Sala 3 · 19h</b><span>40 poltronas</span></div>
+          <div class="sticket imax"><b>IMAX · 22h</b><span>60 poltronas</span></div>
+          <div class="sticket more"><b>+ outras</b><span>quantas precisar</span></div>
+        </div>
+      </div>
+      <p class="stage-note">A ficha em branco é a classe. Cada ficha preenchida é um objeto.</p>
+      <div class="fix" data-fix="classe"></div>
     </div>
   </section>
   <section class="step" data-id="classe" data-lab="classe" aria-labelledby="t-classe">
@@ -923,6 +986,8 @@ function freshObjects(){
   S.objs.sessao_19h = new Sessao(FILME, 'Sala 3', '19h', 40, 5, 8, [2,6]);
   S.objs.sessao_imax = new Sessao(FILME, 'IMAX', '22h', 60, 6, 10, [3,7]);
   S.objs.demo = new Sessao(FILME, 'Sala 3', '19h', 40, 5, 8, [2,6]);
+  S.objs.c19 = new Sessao(FILME, 'Sala 3', '19h', 40, 5, 8, [2,6]);
+  S.objs.c22 = new Sessao(FILME, 'IMAX', '22h', 60, 6, 10, [3,7]);
   S.nb = 36;
 }
 freshObjects();
@@ -1172,31 +1237,31 @@ const LABS = {
 
 /* ---------- fixação: arrastar o conceito até a definição ---------- */
 const FIX = {
-  poo:{term:'POO', label:'Programação Orientada a Objetos', opts:[
-    {t:'Uma linguagem de programação criada para fazer sites.', h:'POO não é uma linguagem. É uma forma de organizar o código, usada em Python, Java, C# e outras.'},
-    {t:'Uma forma de programar que organiza o código em objetos, cada um juntando dados e ações de algo do mundo real.', ok:true},
-    {t:'Guardar cada informação numa variável separada.', h:'Isso é justamente o problema das variáveis soltas, que a POO resolve.'},
-    {t:'Um banco de dados que guarda os ingressos vendidos.', h:'Banco de dados guarda informações. A POO organiza o código do programa.'}]},
-  classe:{term:'Classe', opts:[
-    {t:'Uma sessão específica, como a Sala 3 às 19h.', h:'Uma sessão específica é um objeto, uma coisa concreta. A classe é a descrição geral.'},
-    {t:'Uma informação guardada, como a capacidade.', h:'Informação guardada é atributo. A classe descreve tudo o que um tipo de coisa tem e faz.'},
-    {t:'Uma ação, como vender ingresso.', h:'Ação é método. A classe é o molde que reúne informações e ações.'},
-    {t:'A descrição comum de um tipo de objeto: os atributos e métodos que todos terão. O molde.', ok:true}]},
-  objeto:{term:'Objeto', opts:[
-    {t:'Um arquivo onde o programa salva os ingressos.', h:'Arquivo só guarda dados. Objeto é uma coisa do sistema que guarda informações e também sabe agir.'},
-    {t:'Uma coisa concreta do sistema, que guarda informações e sabe fazer ações, como a sessão da Sala 3 às 19h.', ok:true},
-    {t:'Qualquer número usado no programa, como o 40.', h:'O 40 sozinho é só um valor. O objeto reúne vários valores e ações de uma coisa só.'},
-    {t:'A tela do aplicativo do cinema.', h:'A tela é o que o usuário vê. O objeto é como o programa representa a sessão por dentro.'}]},
-  atributo:{term:'Atributo', opts:[
-    {t:'Uma ação, como vender ingressos.', h:'Ação é o próximo conceito, o método. Atributo não faz nada: ele guarda.'},
-    {t:'A sessão das 22h na IMAX.', h:'A sessão inteira é um objeto. Atributo é cada informação dentro dela.'},
-    {t:'Uma informação que o objeto guarda, como a capacidade ou os vendidos.', ok:true},
-    {t:'O nome do programa do cinema.', h:'O nome do programa não pertence a uma sessão. Atributo é uma informação que cada objeto guarda.'}]},
-  metodo:{term:'Método', opts:[
-    {t:'Uma informação guardada, como a capacidade.', h:'Informação guardada é atributo. Método é ação.'},
-    {t:'Um tipo especial de poltrona.', h:'Poltrona é parte da sala. Método é algo que o objeto sabe fazer.'},
-    {t:'A sessão concreta das 19h.', h:'Sessão concreta é objeto. Método é o que o objeto sabe fazer.'},
-    {t:'Uma ação que o objeto sabe executar, como vender ingressos, com a regra dentro.', ok:true}]}
+  poo:{term:'POO', q:'Arraste <b>POO</b> até a frase que mostra a ideia dela funcionando no cinema.', opts:[
+    {t:'Criar uma variável nova para cada informação: sala_19h, sala_22h, sala_16h...', h:'Isso é o jeito sem POO, que gera as 150 variáveis soltas.'},
+    {t:'Deixar a venda como uma conta solta e conferir o lugar só quando alguém reclamar.', h:'Esse foi justamente o problema da regra esquecida.'},
+    {t:'Tudo o que pertence à sessão das 19h, os dados e a ação de vender com a regra, fica junto num pacote só.', ok:true},
+    {t:'Usar uma linguagem diferente do Python, feita só para cinemas.', h:'POO não é uma linguagem. É um jeito de organizar o código, usado em Python, Java e C#.'}]},
+  objeto:{term:'Objeto', q:'Arraste <b>Objeto</b> até o exemplo de objeto.', opts:[
+    {t:'A ideia geral de sessão de cinema, que vale para qualquer filme.', h:'A ideia geral é o molde, que vamos ver no fim. Objeto é uma sessão que existe de verdade.'},
+    {t:'O número 120, a quantidade de poltronas.', h:'Um número sozinho é uma informação dentro do objeto. O objeto é a sessão inteira.'},
+    {t:'A sessão de Duna no sábado às 16h, na Sala 5.', ok:true},
+    {t:'Vender meia-entrada.', h:'Isso é uma ação. Objeto é quem executa a ação: uma sessão concreta.'}]},
+  atributo:{term:'Atributo', q:'Arraste <b>Atributo</b> até uma informação que a sessão guarda.', opts:[
+    {t:'Cancelar uma compra.', h:'Cancelar é uma ação que a sessão faz. Atributo não faz nada: ele guarda.'},
+    {t:'O horário de início da sessão: 16h.', ok:true},
+    {t:'A sessão das 22h na IMAX inteira.', h:'A sessão inteira é um objeto. Atributo é uma etiqueta dentro dela.'},
+    {t:'O programa do cinema.', h:'O programa contém tudo. Atributo é uma informação de cada sessão, como o horário.'}]},
+  metodo:{term:'Método', q:'Arraste <b>Método</b> até algo que a sessão sabe fazer.', opts:[
+    {t:'A quantidade de poltronas: 60.', h:'Isso é uma informação guardada, um atributo. Método é ação.'},
+    {t:'Devolver um ingresso e liberar a poltrona.', ok:true},
+    {t:'A sessão das 19h na Sala 3.', h:'Isso é o objeto inteiro. Método é o que ele sabe fazer.'},
+    {t:'O nome do filme.', h:'O nome é uma informação guardada, um atributo. Procure uma ação.'}]},
+  classe:{term:'Classe', q:'Arraste <b>Classe</b> até o que funciona como molde.', opts:[
+    {t:'A sessão das 19h, com 38 lugares livres agora.', h:'Essa é uma sessão concreta, um objeto preenchido. O molde ainda está em branco.'},
+    {t:'Os 38 lugares livres.', h:'Isso é o valor de uma informação, de um atributo. O molde descreve todas as informações.'},
+    {t:'Recusar a venda quando a sala lota.', h:'Isso é uma ação com regra, parte de um método. O molde reúne informações e ações.'},
+    {t:'A ficha em branco que diz: toda sessão tem filme, sala e horário, e sabe vender ingressos.', ok:true}]}
 };
 S.fixed = {};
 function renderFix(id){
@@ -1204,8 +1269,8 @@ function renderFix(id){
   const ok = F.opts.find(o => o.ok);
   host.classList.toggle('done', !!S.fixed[id]);
   host.innerHTML = `<div class="fix-head"><span>Fixe o conceito</span><b>+50 XP</b></div>
-    <p class="fix-q">Arraste <b>${F.label || F.term}</b> até a definição correta.</p>
-    <div class="token-row"><button class="token" type="button" aria-label="Arrastar ${F.term}. Ou toque aqui e depois na definição">${F.term}</button><small>arraste, ou toque e depois toque na definição</small></div>
+    <p class="fix-q">${F.q}</p>
+    <div class="token-row"><button class="token" type="button" aria-label="Arrastar ${F.term}. Ou toque aqui e depois na resposta">${F.term}</button><small>arraste, ou toque nele e depois na resposta</small></div>
     <div class="fix-fb" aria-live="polite"></div>
     <div class="zones">${F.opts.map((o,i) => `<button class="zone" type="button" data-i="${i}">${o.t}</button>`).join('')}</div>
     <div class="fix-sum"><svg><use href="#i-check"/></svg><div><b>${F.term}:</b> ${ok.t}</div></div>`;
@@ -1245,6 +1310,7 @@ function bindFix(host, id){
     }
     if (moved){
       ghost.style.left = e.clientX + 'px'; ghost.style.top = e.clientY + 'px';
+      const edge = 90; if (e.clientY > innerHeight - edge) scrollBy(0, 14); else if (e.clientY < edge) scrollBy(0, -14);
       const z = zoneAt(e.clientX, e.clientY);
       if (z !== over){ over && over.classList.remove('hover'); over = z; over && over.classList.add('hover'); }
     }
@@ -1349,7 +1415,7 @@ function roomHTML(key, opts = {}){
     rows += `<div class="row"><span class="rl">${String.fromCharCode(65 + r)}</span>${seats}<span class="rl">${String.fromCharCode(65 + r)}</span></div>`;
   }
   const hot = opts.hot || '';
-  return `<div class="room${key === 'sessao_imax' ? ' imax' : ''}${ghost ? ' ghost' : ''}${opts.born ? ' born' : ''}${opts.glow ? ' glow' : ''}" data-room="${key}" role="img" aria-label="${o.sala}, ${o.horario}: ${o.vendidos} de ${o.capacidade} lugares vendidos">
+  return `<div class="room${(key === 'sessao_imax' || key === 'c22') ? ' imax' : ''}${ghost ? ' ghost' : ''}${opts.born ? ' born' : ''}${opts.glow ? ' glow' : ''}" data-room="${key}" role="img" aria-label="${o.sala}, ${o.horario}: ${o.vendidos} de ${o.capacidade} lugares vendidos">
     <div class="room-head"><b>${opts.title || key}</b><span>${o.sala} · ${o.horario}</span></div>
     <div class="screen"></div>
     <div class="seats">${rows}</div>
@@ -1388,6 +1454,7 @@ function renderStage(id, anim = {}){
   }
   if (id === 'sempoo') renderNotebook();
   if (id === 'c-metodo') renderDemo(anim);
+  if (id === 'c-objeto') $('#roomsCObj').innerHTML = roomHTML('c19', {force:true, plain:true, title:'objeto 1'}) + roomHTML('c22', {force:true, plain:true, title:'objeto 2'});
   if (id === 'fechamento') renderFinal();
   if (id === 'classe') renderBuilder(anim.named ? [0] : []);
 }
